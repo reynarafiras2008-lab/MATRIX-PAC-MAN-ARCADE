@@ -1,0 +1,2818 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>MATRIX PAC-MAN ARCADE - Game Edukasi Matriks</title>
+    <!-- Font Arcade Retro & Font Keterbacaan Tinggi untuk Materi -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #050814;
+            --bg-panel: #0a1026;
+            --neon-blue: #1955ff;
+            --neon-cyan: #00f3ff;
+            --pac-yellow: #ffe600;
+            --ghost-red: #ff2a55;
+            --ghost-pink: #ff77cc;
+            --ghost-orange: #ff9900;
+            --neon-green: #00ff66;
+            --text-light: #f0f4ff;
+            --border-glow: 0 0 10px rgba(0, 243, 255, 0.5), inset 0 0 8px rgba(25, 85, 255, 0.5);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            background-image: 
+                radial-gradient(circle at 50% 20%, rgba(25, 85, 255, 0.15) 0%, transparent 60%),
+                linear-gradient(rgba(0, 243, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 243, 255, 0.03) 1px, transparent 1px);
+            background-size: 100% 100%, 24px 24px, 24px 24px;
+        }
+
+        /* Efek CRT Scanline Halus */
+        body::after {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0, 0, 0, 0.12),
+                rgba(0, 0, 0, 0.12) 1px,
+                transparent 1px,
+                transparent 3px
+            );
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        .font-arcade {
+            font-family: 'Press Start 2P', monospace;
+            line-height: 1.5;
+        }
+
+        .font-vt {
+            font-family: 'VT323', monospace;
+        }
+
+        /* Header / Top Bar */
+        .arcade-header {
+            background: rgba(10, 16, 38, 0.95);
+            border-bottom: 3px solid var(--neon-blue);
+            box-shadow: 0 4px 15px rgba(25, 85, 255, 0.4);
+            padding: 10px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .brand-mini {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+        }
+
+        .brand-mini span {
+            font-family: 'Press Start 2P', monospace;
+            font-size: clamp(0.65rem, 2vw, 0.9rem);
+            color: var(--pac-yellow);
+            text-shadow: 2px 2px 0 #b85d00;
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        /* Tombol Retro Arcade */
+        .btn-arcade {
+            font-family: 'Press Start 2P', monospace;
+            font-size: clamp(0.65rem, 1.8vw, 0.8rem);
+            padding: 12px 16px;
+            border: 3px solid var(--neon-cyan);
+            background: #0d1942;
+            color: #fff;
+            border-radius: 6px;
+            cursor: pointer;
+            text-transform: uppercase;
+            box-shadow: 0 4px 0 #062b66, 0 0 12px rgba(0, 243, 255, 0.35);
+            transition: transform 0.1s, box-shadow 0.1s, background 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-align: center;
+        }
+
+        .btn-arcade:hover {
+            background: #172b6e;
+            box-shadow: 0 4px 0 #062b66, 0 0 18px rgba(0, 243, 255, 0.7);
+        }
+
+        .btn-arcade:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #062b66;
+        }
+
+        .btn-yellow {
+            border-color: var(--pac-yellow);
+            background: #3d3300;
+            color: var(--pac-yellow);
+            box-shadow: 0 4px 0 #665200, 0 0 12px rgba(255, 230, 0, 0.4);
+        }
+        .btn-yellow:hover { background: #574800; }
+
+        .btn-green {
+            border-color: var(--neon-green);
+            background: #063b1c;
+            color: var(--neon-green);
+            box-shadow: 0 4px 0 #045927, 0 0 12px rgba(0, 255, 102, 0.4);
+        }
+        .btn-green:hover { background: #0a572a; }
+
+        .btn-red {
+            border-color: var(--ghost-red);
+            background: #3d0814;
+            color: #ff8fa3;
+            box-shadow: 0 4px 0 #6b0b21, 0 0 12px rgba(255, 42, 85, 0.4);
+        }
+        .btn-red:hover { background: #5c0c1e; }
+
+        .btn-sm {
+            padding: 8px 12px;
+            font-size: 0.65rem;
+        }
+
+        /* Container Halaman */
+        .screen {
+            display: none;
+            width: 100%;
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 20px 16px 40px;
+            flex: 1;
+            animation: fadeInScreen 0.35s ease-out;
+        }
+
+        .screen.active {
+            display: flex;
+            flex-direction: column;
+        }
+
+        @keyframes fadeInScreen {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ================= MAIN MENU ================= */
+        .hero-box {
+            background: rgba(10, 16, 38, 0.9);
+            border: 4px solid var(--neon-blue);
+            box-shadow: 0 0 25px rgba(25, 85, 255, 0.5), inset 0 0 20px rgba(0, 243, 255, 0.2);
+            border-radius: 14px;
+            padding: 32px 20px;
+            text-align: center;
+            margin: auto 0;
+        }
+
+        .arcade-title {
+            font-family: 'Press Start 2P', monospace;
+            font-size: clamp(1.35rem, 4.5vw, 2.6rem);
+            color: var(--pac-yellow);
+            text-shadow: 4px 4px 0 #c95b00, 0 0 20px rgba(255, 230, 0, 0.6);
+            margin-bottom: 12px;
+            letter-spacing: 2px;
+        }
+
+        .arcade-subtitle {
+            font-family: 'VT323', monospace;
+            font-size: clamp(1.2rem, 3vw, 1.7rem);
+            color: var(--neon-cyan);
+            letter-spacing: 1px;
+            margin-bottom: 24px;
+        }
+
+        /* Animasi Panggung Pac-Man & Hantu di Menu Utama */
+        .arcade-stage {
+            position: relative;
+            height: 60px;
+            max-width: 540px;
+            margin: 0 auto 28px;
+            background: #040711;
+            border-top: 3px solid var(--neon-blue);
+            border-bottom: 3px solid var(--neon-blue);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+        }
+
+        .stage-dots {
+            display: flex;
+            justify-content: space-around;
+            width: 100%;
+            padding: 0 20px;
+        }
+
+        .stage-dot {
+            width: 8px;
+            height: 8px;
+            background: #ffe699;
+            border-radius: 50%;
+            box-shadow: 0 0 6px #ffe600;
+        }
+
+        .pacman-runner {
+            position: absolute;
+            left: -50px;
+            width: 34px;
+            height: 34px;
+            animation: runAcross 7s linear infinite;
+        }
+
+        .ghost-runner-1 {
+            position: absolute;
+            left: -105px;
+            width: 32px;
+            height: 32px;
+            animation: runAcross 7s linear infinite;
+        }
+
+        .ghost-runner-2 {
+            position: absolute;
+            left: -150px;
+            width: 32px;
+            height: 32px;
+            animation: runAcross 7s linear infinite;
+        }
+
+        @keyframes runAcross {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(720px); }
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 14px;
+            max-width: 760px;
+            margin: 0 auto 24px;
+        }
+
+        .menu-grid .btn-start-main {
+            grid-column: 1 / -1;
+            font-size: clamp(0.85rem, 2.5vw, 1.1rem);
+            padding: 18px 24px;
+        }
+
+        .stats-banner {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            background: rgba(4, 7, 17, 0.8);
+            border: 2px solid #1e3a8a;
+            border-radius: 8px;
+            padding: 12px;
+            max-width: 760px;
+            margin: 0 auto;
+            font-family: 'VT323', monospace;
+            font-size: 1.3rem;
+        }
+
+        /* ================= VISUAL MATRIKS CSS ================= */
+        .matrix-wrap {
+            display: inline-flex;
+            align-items: center;
+            vertical-align: middle;
+            margin: 4px 6px;
+            font-family: 'Inter', monospace;
+            font-weight: 700;
+            font-size: 1rem;
+        }
+
+        .matrix-bracket {
+            display: inline-grid;
+            gap: 6px 14px;
+            padding: 6px 10px;
+            position: relative;
+            text-align: center;
+            background: rgba(0, 243, 255, 0.05);
+        }
+
+        /* Kurung Siku Matriks */
+        .matrix-bracket::before,
+        .matrix-bracket::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 8px;
+            border: 2.5px solid var(--neon-cyan);
+        }
+
+        .matrix-bracket::before {
+            left: 0;
+            border-right: none;
+        }
+
+        .matrix-bracket::after {
+            right: 0;
+            border-left: none;
+        }
+
+        /* Garis Tegak Determinan */
+        .matrix-det::before,
+        .matrix-det::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: var(--pac-yellow);
+            border: none;
+        }
+        .matrix-det::before { left: 2px; }
+        .matrix-det::after { right: 2px; }
+
+        /* ================= HALAMAN MATERI ================= */
+        .panel-card {
+            background: var(--bg-panel);
+            border: 3px solid var(--neon-blue);
+            box-shadow: var(--border-glow);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 16px;
+        }
+
+        .section-heading {
+            font-family: 'Press Start 2P', monospace;
+            font-size: clamp(0.9rem, 2.5vw, 1.3rem);
+            color: var(--pac-yellow);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .materi-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .tab-btn {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 0.62rem;
+            padding: 10px 12px;
+            background: #070d24;
+            color: #93c5fd;
+            border: 2px solid #1e40af;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .tab-btn.active {
+            background: var(--neon-blue);
+            color: #fff;
+            border-color: var(--neon-cyan);
+            box-shadow: 0 0 12px rgba(0, 243, 255, 0.5);
+        }
+
+        .materi-content-box h3 {
+            color: var(--neon-cyan);
+            font-size: 1.25rem;
+            margin-bottom: 12px;
+            border-bottom: 2px solid #1e3a8a;
+            padding-bottom: 8px;
+        }
+
+        .materi-block {
+            background: rgba(5, 8, 20, 0.7);
+            border-left: 4px solid var(--pac-yellow);
+            padding: 14px 16px;
+            border-radius: 0 8px 8px 0;
+            margin-bottom: 14px;
+            line-height: 1.65;
+        }
+
+        .materi-block.rumus { border-left-color: var(--neon-cyan); }
+        .materi-block.contoh { border-left-color: var(--neon-green); }
+
+        .materi-label {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 0.65rem;
+            color: var(--pac-yellow);
+            margin-bottom: 8px;
+            display: block;
+        }
+        .materi-block.rumus .materi-label { color: var(--neon-cyan); }
+        .materi-block.contoh .materi-label { color: var(--neon-green); }
+
+        /* ================= PILIH LEVEL ================= */
+        .levels-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 14px;
+        }
+
+        .level-card {
+            background: #080e26;
+            border: 3px solid var(--neon-blue);
+            border-radius: 10px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 12px;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+
+        .level-card:hover:not(.locked) {
+            transform: translateY(-3px);
+            border-color: var(--neon-cyan);
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.4);
+        }
+
+        .level-card.locked {
+            opacity: 0.55;
+            border-color: #334155;
+        }
+
+        .level-badge {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 0.7rem;
+            color: var(--pac-yellow);
+        }
+
+        .level-title {
+            font-weight: 700;
+            font-size: 1.05rem;
+            color: #fff;
+        }
+
+        .level-status {
+            font-family: 'VT323', monospace;
+            font-size: 1.2rem;
+            color: var(--neon-green);
+        }
+
+        /* ================= GAMEPLAY ARENA ================= */
+        .hud-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            gap: 8px;
+            background: #040711;
+            border: 3px solid var(--neon-blue);
+            border-radius: 10px;
+            padding: 10px 14px;
+            margin-bottom: 12px;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 0.65rem;
+        }
+
+        .hud-item {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .hud-label { color: #94a3b8; font-size: 0.55rem; }
+        .hud-val { color: var(--pac-yellow); font-size: 0.75rem; }
+
+        .game-layout {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .canvas-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            aspect-ratio: 15 / 13;
+            background: #02040a;
+            border: 4px solid var(--neon-blue);
+            box-shadow: 0 0 25px rgba(25, 85, 255, 0.6);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        canvas#gameCanvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        .game-legend {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 14px;
+            font-size: 0.85rem;
+            background: rgba(10, 16, 38, 0.85);
+            padding: 8px 14px;
+            border-radius: 8px;
+            border: 1px solid #1e3a8a;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Virtual D-Pad untuk Mobile / Touch */
+        .dpad-container {
+            display: grid;
+            grid-template-columns: repeat(3, 62px);
+            grid-template-rows: repeat(3, 56px);
+            gap: 6px;
+            justify-content: center;
+            margin-top: 4px;
+            user-select: none;
+        }
+
+        .dpad-btn {
+            background: #0f1d4a;
+            border: 3px solid var(--neon-cyan);
+            border-radius: 10px;
+            color: var(--pac-yellow);
+            font-family: 'Press Start 2P', monospace;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 0 #062b66;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+
+        .dpad-btn:active {
+            transform: translateY(3px);
+            background: var(--neon-blue);
+            box-shadow: 0 1px 0 #062b66;
+        }
+
+        /* ================= MODAL SOAL & POPUP ================= */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 4, 12, 0.88);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 500;
+            overflow-y: auto;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-box {
+            background: #091029;
+            border: 4px solid var(--neon-cyan);
+            box-shadow: 0 0 30px rgba(0, 243, 255, 0.5);
+            border-radius: 12px;
+            width: 100%;
+            max-width: 640px;
+            padding: 22px;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: popModal 0.25s ease-out;
+        }
+
+        @keyframes popModal {
+            from { transform: scale(0.9); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .option-btn {
+            width: 100%;
+            text-align: left;
+            background: #0d1942;
+            border: 2px solid #2563eb;
+            color: #fff;
+            padding: 12px 14px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.15s;
+        }
+
+        .option-btn:hover {
+            border-color: var(--pac-yellow);
+            background: #16296b;
+        }
+
+        .option-letter {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 0.7rem;
+            color: var(--pac-yellow);
+            background: #050814;
+            padding: 6px 8px;
+            border-radius: 4px;
+        }
+
+        .feedback-box {
+            margin-top: 14px;
+            padding: 14px;
+            border-radius: 8px;
+            line-height: 1.6;
+            font-size: 0.92rem;
+        }
+
+        .feedback-correct {
+            background: rgba(0, 255, 102, 0.12);
+            border: 2px solid var(--neon-green);
+            color: #d1fae5;
+        }
+
+        .feedback-wrong {
+            background: rgba(255, 42, 85, 0.15);
+            border: 2px solid var(--ghost-red);
+            color: #ffe4e6;
+        }
+
+        /* ================= EVALUASI AKHIR & REFLEKSI ================= */
+        .eval-question-card {
+            background: #070d24;
+            border: 2px solid #1e40af;
+            border-radius: 10px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+
+        .eval-radio-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            background: #0d173b;
+            border: 1.5px solid #2563eb;
+            border-radius: 6px;
+            margin-top: 8px;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+
+        .eval-radio-label:hover {
+            background: #172761;
+        }
+
+        .arcade-input, .arcade-textarea {
+            width: 100%;
+            background: #040711;
+            border: 2px solid var(--neon-cyan);
+            color: #fff;
+            padding: 10px 12px;
+            border-radius: 6px;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.95rem;
+            margin-top: 6px;
+        }
+
+        .arcade-input:focus, .arcade-textarea:focus {
+            outline: none;
+            box-shadow: 0 0 10px rgba(0, 243, 255, 0.5);
+        }
+
+        .rapor-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 12px;
+            margin: 16px 0;
+        }
+
+        .rapor-stat {
+            background: #040711;
+            border: 2px solid var(--neon-blue);
+            border-radius: 8px;
+            padding: 14px;
+            text-align: center;
+        }
+
+        .rapor-stat .val {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 1.1rem;
+            color: var(--pac-yellow);
+            margin-top: 8px;
+        }
+
+        .predikat-banner {
+            background: linear-gradient(135deg, #102366, #063b1c);
+            border: 3px solid var(--pac-yellow);
+            border-radius: 10px;
+            padding: 18px;
+            text-align: center;
+            margin: 16px 0;
+        }
+
+        /* Refleksi Table / List */
+        .refleksi-item {
+            background: #070d24;
+            border: 2px solid #1e3a8a;
+            border-radius: 8px;
+            padding: 14px;
+            margin-bottom: 12px;
+        }
+
+        .refleksi-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .refleksi-opt {
+            background: #0d1942;
+            border: 1.5px solid #3b82f6;
+            border-radius: 6px;
+            padding: 8px 10px;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+        }
+
+        /* Toast Notification */
+        .toast-msg {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #091029;
+            border: 3px solid var(--pac-yellow);
+            color: var(--pac-yellow);
+            font-family: 'Press Start 2P', monospace;
+            font-size: 0.65rem;
+            padding: 12px 18px;
+            border-radius: 8px;
+            z-index: 2000;
+            box-shadow: 0 0 20px rgba(0,0,0,0.8);
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- HEADER NAVIGASI -->
+    <header class="arcade-header">
+        <div class="brand-mini" onclick="navigateTo('menuScreen')">
+            <svg width="26" height="26" viewBox="0 0 32 32">
+                <circle cx="16" cy="16" r="14" fill="#ffe600"/>
+                <polygon points="16,16 32,7 32,25" fill="#0a1026"/>
+                <circle cx="15" cy="8" r="2" fill="#050814"/>
+            </svg>
+            <span>MATRIX PAC-MAN</span>
+        </div>
+        <div class="header-controls">
+            <button class="btn-arcade btn-sm" onclick="navigateTo('menuScreen')">HOME</button>
+            <button class="btn-arcade btn-sm btn-yellow" onclick="navigateTo('levelSelectScreen')">LEVEL</button>
+            <button class="btn-arcade btn-sm" onclick="navigateTo('materiScreen')">MATERI</button>
+            <button class="btn-arcade btn-sm btn-green" onclick="navigateTo('raporScreen')">RAPOR</button>
+            <button id="soundToggleBtn" class="btn-arcade btn-sm" onclick="toggleSound()">🔊 ON</button>
+        </div>
+    </header>
+
+    <!-- ================= 1. HALAMAN UTAMA (MAIN MENU) ================= -->
+    <main id="menuScreen" class="screen active">
+        <div class="hero-box">
+            <h1 class="arcade-title">MATRIX PAC-MAN ARCADE</h1>
+            <p class="arcade-subtitle">PETUALANGAN LABIRIN &amp; MATEMATIKA MATRIKS 1980s</p>
+
+            <!-- Animasi Retro Karakter & Hantu -->
+            <div class="arcade-stage" aria-hidden="true">
+                <div class="stage-dots">
+                    <div class="stage-dot"></div><div class="stage-dot"></div>
+                    <div class="stage-dot"></div><div class="stage-dot"></div>
+                    <div class="stage-dot"></div><div class="stage-dot"></div>
+                    <div class="stage-dot"></div><div class="stage-dot"></div>
+                </div>
+                <!-- Pac-Man -->
+                <svg class="pacman-runner" viewBox="0 0 32 32">
+                    <circle cx="16" cy="16" r="14" fill="#ffe600"/>
+                    <polygon points="16,16 32,6 32,26" fill="#040711"/>
+                    <circle cx="15" cy="8" r="2" fill="#040711"/>
+                </svg>
+                <!-- Hantu Merah -->
+                <svg class="ghost-runner-1" viewBox="0 0 32 32">
+                    <path d="M4,16 A12,12 0 0,1 28,16 L28,29 L24,25 L20,29 L16,25 L12,29 L8,25 L4,29 Z" fill="#ff2a55"/>
+                    <circle cx="12" cy="14" r="3" fill="#fff"/><circle cx="20" cy="14" r="3" fill="#fff"/>
+                    <circle cx="13" cy="14" r="1.5" fill="#00f"/><circle cx="21" cy="14" r="1.5" fill="#00f"/>
+                </svg>
+                <!-- Hantu Cyan -->
+                <svg class="ghost-runner-2" viewBox="0 0 32 32">
+                    <path d="M4,16 A12,12 0 0,1 28,16 L28,29 L24,25 L20,29 L16,25 L12,29 L8,25 L4,29 Z" fill="#00f3ff"/>
+                    <circle cx="12" cy="14" r="3" fill="#fff"/><circle cx="20" cy="14" r="3" fill="#fff"/>
+                    <circle cx="13" cy="14" r="1.5" fill="#00f"/><circle cx="21" cy="14" r="1.5" fill="#00f"/>
+                </svg>
+            </div>
+
+            <div class="menu-grid">
+                <button class="btn-arcade btn-yellow btn-start-main" onclick="navigateTo('levelSelectScreen')">
+                    ▶ START GAME (9 LEVEL)
+                </button>
+                <button class="btn-arcade" onclick="navigateTo('materiScreen')">
+                    📚 MATERI
+                </button>
+                <button class="btn-arcade" onclick="navigateTo('petunjukScreen')">
+                    🕹️ PETUNJUK
+                </button>
+                <button class="btn-arcade btn-green" onclick="navigateTo('evaluasiScreen')">
+                    📝 EVALUASI AKHIR
+                </button>
+                <button class="btn-arcade" onclick="navigateTo('refleksiScreen')">
+                    💭 REFLEKSI
+                </button>
+            </div>
+
+            <div class="stats-banner">
+                <span>TOTAL SKOR: <strong id="menuTotalScore" style="color:var(--pac-yellow)">0</strong></span>
+                <span>KOIN: <strong id="menuTotalCoins" style="color:var(--neon-cyan)">0</strong></span>
+                <span>LEVEL TERBUKA: <strong id="menuUnlockedLevel" style="color:var(--neon-green)">1 / 9</strong></span>
+            </div>
+        </div>
+    </main>
+
+    <!-- ================= 2. HALAMAN MATERI PEMBELAJARAN ================= -->
+    <section id="materiScreen" class="screen">
+        <div class="panel-card">
+            <div class="section-heading">
+                <span>📚 MATERI MATRIKS (9 TOPIK)</span>
+                <button class="btn-arcade btn-sm btn-yellow" onclick="navigateTo('levelSelectScreen')">MAIN GAME ▶</button>
+            </div>
+            <div class="materi-tabs" id="materiTabs"></div>
+            <div class="materi-content-box" id="materiContent"></div>
+        </div>
+    </section>
+
+    <!-- ================= 3. HALAMAN PETUNJUK ================= -->
+    <section id="petunjukScreen" class="screen">
+        <div class="panel-card">
+            <div class="section-heading">
+                <span>🕹️ PETUNJUK PERMAINAN</span>
+                <button class="btn-arcade btn-sm" onclick="navigateTo('menuScreen')">KEMBALI</button>
+            </div>
+            <div class="materi-block">
+                <span class="materi-label">1. TUJUAN PERMAINAN</span>
+                <p>Kendalikan karakter Pac-Man kuning untuk menjelajahi labirin biru neon di setiap level, kumpulkan semua koin emas, hindari hantu patroli, buka <strong>Gerbang Soal Matriks</strong>, dan capai <strong>Pintu Keluar (EXIT)</strong>.</p>
+            </div>
+            <div class="materi-block rumus">
+                <span class="materi-label">2. KONTROL PEMAIN</span>
+                <p>• <strong>Komputer / Laptop:</strong> Gunakan tombol panah keyboard (<strong>↑ ↓ ← →</strong>) atau tombol <strong>W A S D</strong>.<br>
+                   • <strong>HP / Tablet:</strong> Gunakan tombol navigasi virtual (<strong>D-Pad</strong>) di bawah layar permainan.</p>
+            </div>
+            <div class="materi-block contoh">
+                <span class="materi-label">3. ATURAN SKOR &amp; NYAWA</span>
+                <p>• Setiap level dimulai dengan <strong>3 Nyawa (❤️)</strong>. Menyentuh hantu mengurangi 1 nyawa dan mengembalikan posisi awal.<br>
+                   • Mengumpulkan 1 koin = <strong>+5 Poin</strong>.<br>
+                   • Menjawab benar soal di Gerbang Soal = <strong>+10 Poin</strong> dan gerbang langsung terbuka!<br>
+                   • Jika jawaban salah, pembahasan langkah demi langkah akan muncul dan kamu dapat mencoba soal pengganti hingga paham.<br>
+                   • Menyelesaikan level memberikan <strong>Bonus +50 Poin</strong>.</p>
+            </div>
+            <div style="text-align:center; margin-top:16px;">
+                <button class="btn-arcade btn-yellow" onclick="navigateTo('levelSelectScreen')">MULAI PETUALANGAN ▶</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= 4. HALAMAN PILIH LEVEL ================= -->
+    <section id="levelSelectScreen" class="screen">
+        <div class="panel-card">
+            <div class="section-heading">
+                <span>🎮 PILIH LEVEL ARCADE</span>
+                <button class="btn-arcade btn-sm btn-red" onclick="confirmResetProgress()">RESET PROGRES</button>
+            </div>
+            <p style="margin-bottom:16px; color:#cbd5e1;">Selesaikan setiap level untuk membuka tantangan matriks berikutnya hingga melawan Final Boss di Level 9!</p>
+            <div class="levels-grid" id="levelsGrid"></div>
+        </div>
+    </section>
+
+    <!-- ================= 5. HALAMAN GAMEPLAY (CANVAS) ================= -->
+    <section id="gameScreen" class="screen">
+        <div class="hud-bar">
+            <div class="hud-item">
+                <span class="hud-label">LEVEL</span>
+                <span class="hud-val" id="hudLevel">1: MENGENAL MATRIKS</span>
+            </div>
+            <div class="hud-item">
+                <span class="hud-label">NYAWA</span>
+                <span class="hud-val" id="hudLives">❤️❤️❤️</span>
+            </div>
+            <div class="hud-item">
+                <span class="hud-label">SKOR LEVEL</span>
+                <span class="hud-val" id="hudScore">0</span>
+            </div>
+            <div class="hud-item">
+                <span class="hud-label">KOIN</span>
+                <span class="hud-val" id="hudCoins">0 / 0</span>
+            </div>
+            <div class="hud-item">
+                <span class="hud-label">GERBANG</span>
+                <span class="hud-val" id="hudGates">0 / 0</span>
+            </div>
+        </div>
+
+        <div class="game-layout">
+            <div class="canvas-wrapper">
+                <canvas id="gameCanvas"></canvas>
+            </div>
+
+            <div class="game-legend">
+                <div class="legend-item"><span style="color:var(--pac-yellow)">●</span> Pac-Man</div>
+                <div class="legend-item"><span style="color:#ffe699">•</span> Koin (+5)</div>
+                <div class="legend-item"><span style="color:#ff9900">🔒</span> Gerbang Soal (+10)</div>
+                <div class="legend-item"><span style="color:var(--neon-green)">🚪</span> Pintu Exit</div>
+                <div class="legend-item"><span style="color:var(--ghost-red)">👻</span> Hantu (-1 Nyawa)</div>
+            </div>
+
+            <!-- Kontrol Virtual D-Pad -->
+            <div class="dpad-container" aria-label="Kontrol Arah Virtual">
+                <div></div>
+                <button class="dpad-btn" onpointerdown="setPlayerDir(0, -1)" aria-label="Atas">▲</button>
+                <div></div>
+                <button class="dpad-btn" onpointerdown="setPlayerDir(-1, 0)" aria-label="Kiri">◀</button>
+                <button class="dpad-btn" style="font-size:0.65rem; color:var(--neon-cyan);" onclick="pauseOrHelp()" aria-label="Materi Cepat">?</button>
+                <button class="dpad-btn" onpointerdown="setPlayerDir(1, 0)" aria-label="Kanan">▶</button>
+                <div></div>
+                <button class="dpad-btn" onpointerdown="setPlayerDir(0, 1)" aria-label="Bawah">▼</button>
+                <div></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= 6. HALAMAN EVALUASI AKHIR (7 PG + 3 ESSAY) ================= -->
+    <section id="evaluasiScreen" class="screen">
+        <div class="panel-card">
+            <div class="section-heading">
+                <span>📝 EVALUASI AKHIR MATRIKS</span>
+                <button class="btn-arcade btn-sm" onclick="navigateTo('menuScreen')">HOME</button>
+            </div>
+            <p style="margin-bottom:16px; color:#cbd5e1;">
+                Kerjakan <strong>7 Soal Pilihan Ganda</strong> dan <strong>3 Soal Essay</strong> di bawah ini. Untuk soal essay, tuliskan <strong>hasil akhir</strong> dan <strong>langkah penyelesaian matematis</strong> secara jelas. Kunci jawaban dan pembahasan akan muncul setelah kamu menekan tombol Kumpulkan Jawaban.
+            </p>
+
+            <form id="evaluasiForm" onsubmit="submitEvaluasi(event)">
+                <div id="evaluasiQuestionsContainer"></div>
+                <div style="text-align:center; margin-top:20px;">
+                    <button type="submit" class="btn-arcade btn-green" style="font-size:0.85rem; padding:16px 24px;">
+                        ✅ KUMPULKAN JAWABAN &amp; LIHAT NILAI
+                    </button>
+                </div>
+            </form>
+
+            <div id="evaluasiResultBox" style="display:none; margin-top:24px;"></div>
+        </div>
+    </section>
+
+    <!-- ================= 7. HALAMAN RAPOR & PENILAIAN ================= -->
+    <section id="raporScreen" class="screen">
+        <div class="panel-card">
+            <div class="section-heading">
+                <span>🏆 RAPOR MATRIX PAC-MAN</span>
+                <button class="btn-arcade btn-sm btn-yellow" onclick="navigateTo('evaluasiScreen')">KE EVALUASI</button>
+            </div>
+            <div id="raporContent"></div>
+            <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-top:20px;">
+                <button class="btn-arcade btn-green" onclick="navigateTo('refleksiScreen')">ISI REFLEKSI PEMBELAJARAN ▶</button>
+                <button class="btn-arcade" onclick="navigateTo('levelSelectScreen')">PILIH LEVEL</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= 8. HALAMAN REFLEKSI ================= -->
+    <section id="refleksiScreen" class="screen">
+        <div class="panel-card">
+            <div class="section-heading">
+                <span>💭 REFLEKSI PEMBELAJARAN</span>
+                <button class="btn-arcade btn-sm" onclick="navigateTo('menuScreen')">HOME</button>
+            </div>
+            <p style="margin-bottom:16px; color:#cbd5e1;">
+                Berikan penilaian jujur mengenai pemahamanmu setelah mempelajari materi dan bermain <strong>MATRIX PAC-MAN ARCADE</strong>:
+            </p>
+            <form id="refleksiForm" onsubmit="saveRefleksi(event)">
+                <div id="refleksiStatements"></div>
+
+                <div class="refleksi-item">
+                    <label style="font-weight:700; color:var(--pac-yellow); display:block; margin-bottom:6px;">
+                        7. Tuliskan kesan, pengalaman menarik, dan kesulitan yang kamu alami selama bermain:
+                    </label>
+                    <textarea id="refleksiNotes" class="arcade-textarea" rows="4" placeholder="Contoh: Bermain sambil menjawab soal determinan membuat saya lebih cepat paham aturan Sarrus..." required></textarea>
+                </div>
+
+                <div style="text-align:center; margin-top:18px;">
+                    <button type="submit" class="btn-arcade btn-yellow">💾 SIMPAN REFLEKSI</button>
+                </div>
+            </form>
+
+            <div id="refleksiSummaryBox" style="display:none; margin-top:20px;" class="materi-block contoh"></div>
+        </div>
+    </section>
+
+    <!-- ================= MODAL SOAL GERBANG ================= -->
+    <div id="questionModal" class="modal-overlay">
+        <div class="modal-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                <span class="font-arcade" style="font-size:0.7rem; color:var(--pac-yellow);">🔒 GERBANG SOAL MATRIKS</span>
+                <span id="modalTopicTag" style="font-size:0.75rem; background:#1e3a8a; padding:4px 8px; border-radius:4px;">Topik</span>
+            </div>
+            <div id="modalQuestionText" style="font-size:1.05rem; line-height:1.6; margin-bottom:16px;"></div>
+            <div id="modalOptionsList"></div>
+            <div id="modalFeedbackArea"></div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL HASIL LEVEL (MENANG / KALAH / RESET) ================= -->
+    <div id="statusModal" class="modal-overlay">
+        <div class="modal-box" style="text-align:center;">
+            <h2 id="statusModalTitle" class="font-arcade" style="font-size:1.1rem; color:var(--pac-yellow); margin-bottom:14px;">LEVEL SELESAI!</h2>
+            <div id="statusModalBody" style="line-height:1.7; margin-bottom:20px; font-size:1rem;"></div>
+            <div id="statusModalActions" style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;"></div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFIKASI -->
+    <div id="toastMsg" class="toast-msg"></div>
+
+<script>
+/* ============================================================================
+   1. AUDIO SYNTHESIZER RETRO (WEB AUDIO API - TANPA FILE EKSTERNAL)
+   ============================================================================ */
+let soundEnabled = true;
+let audioCtx = null;
+
+function initAudio() {
+    if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+    }
+}
+
+function playTone(freq, type = 'square', duration = 0.1, vol = 0.08, delay = 0) {
+    if (!soundEnabled) return;
+    try {
+        initAudio();
+        if (!audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(audioCtx.currentTime + delay);
+        osc.stop(audioCtx.currentTime + delay + duration);
+    } catch (e) { /* Abaikan jika browser memblokir autoplay sebelum interaksi */ }
+}
+
+const SFX = {
+    coin: () => {
+        playTone(587.33, 'square', 0.06, 0.06, 0);
+        playTone(880, 'square', 0.09, 0.06, 0.05);
+    },
+    gateOpen: () => {
+        playTone(440, 'triangle', 0.1, 0.1, 0);
+        playTone(554.37, 'triangle', 0.1, 0.1, 0.09);
+        playTone(659.25, 'triangle', 0.18, 0.1, 0.18);
+    },
+    wrong: () => {
+        playTone(220, 'sawtooth', 0.16, 0.09, 0);
+        playTone(164.81, 'sawtooth', 0.25, 0.09, 0.14);
+    },
+    hit: () => {
+        playTone(300, 'sawtooth', 0.12, 0.1, 0);
+        playTone(190, 'sawtooth', 0.15, 0.1, 0.1);
+        playTone(110, 'sawtooth', 0.25, 0.1, 0.22);
+    },
+    levelWin: () => {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+            playTone(f, 'square', 0.15, 0.08, idx * 0.11);
+        });
+    },
+    click: () => playTone(660, 'square', 0.04, 0.05, 0)
+};
+
+function toggleSound() {
+    soundEnabled = !soundEnabled;
+    const btn = document.getElementById('soundToggleBtn');
+    btn.textContent = soundEnabled ? '🔊 ON' : '🔇 OFF';
+    if (soundEnabled) SFX.click();
+}
+
+/* ============================================================================
+   2. HELPER RENDER MATRIKS HTML
+   ============================================================================ */
+function renderMatrix(rows, isDet = false) {
+    const cols = rows[0].length;
+    const cells = rows.flat().map(v => `<span>${v}</span>`).join('');
+    return `<span class="matrix-wrap"><span class="matrix-bracket ${isDet ? 'matrix-det' : ''}" style="grid-template-columns:repeat(${cols}, auto);">${cells}</span></span>`;
+}
+
+/* ============================================================================
+   3. DATA 9 MATERI PEMBELAJARAN MATRIKS
+   ============================================================================ */
+const MATERI_DATA = [
+    {
+        id: 1,
+        short: "1. Pengertian",
+        title: "1. Pengertian Matriks",
+        def: "Matriks adalah susunan bilangan, simbol, atau ekspresi yang disusun dalam baris (mendatar) dan kolom (tegak) sehingga membentuk suatu bangun persegi panjang dan diapit oleh tanda kurung siku [ ] atau kurung biasa ( ).",
+        formula: "Notasi matriks biasanya ditulis dengan huruf kapital seperti A, B, C, sedangkan elemen-elemennya ditulis dengan huruf kecil berindeks a<sub>ij</sub> (baris ke-i, kolom ke-j).",
+        example: `Diketahui matriks A = ${renderMatrix([[4, -2, 7], [1, 5, 0]])}.<br>
+                  <strong>Penyelesaian Langkah demi Langkah:</strong><br>
+                  • Baris ke-1 (mendatar atas): 4, -2, 7<br>
+                  • Baris ke-2 (mendatar bawah): 1, 5, 0<br>
+                  • Kolom ke-1: 4 dan 1 | Kolom ke-2: -2 dan 5 | Kolom ke-3: 7 dan 0.`
+    },
+    {
+        id: 2,
+        short: "2. Bentuk Umum",
+        title: "2. Bentuk Umum Matriks",
+        def: "Bentuk umum matriks A yang memiliki <em>m</em> baris dan <em>n</em> kolom menggambarkan posisi setiap elemen berdasarkan indeks baris dan kolomnya.",
+        formula: `A<sub>m×n</sub> = ${renderMatrix([["a<sub>11</sub>", "a<sub>12</sub>", "...", "a<sub>1n</sub>"], ["a<sub>21</sub>", "a<sub>22</sub>", "...", "a<sub>2n</sub>"], ["⋮", "⋮", "⋱", "⋮"], ["a<sub>m1</sub>", "a<sub>m2</sub>", "...", "a<sub>mn</sub>"]])}`,
+        example: `Susunlah matriks B berordo 2×2 dengan rumus elemen b<sub>ij</sub> = 2i + j.<br>
+                  <strong>Penyelesaian Langkah demi Langkah:</strong><br>
+                  • b<sub>11</sub> = 2(1) + 1 = 3<br>
+                  • b<sub>12</sub> = 2(1) + 2 = 4<br>
+                  • b<sub>21</sub> = 2(2) + 1 = 5<br>
+                  • b<sub>22</sub> = 2(2) + 2 = 6<br>
+                  Jadi, B = ${renderMatrix([[3, 4], [5, 6]])}.`
+    },
+    {
+        id: 3,
+        short: "3. Ordo & Elemen",
+        title: "3. Ordo dan Elemen Matriks",
+        def: "<strong>Ordo (ukuran)</strong> matriks adalah banyaknya baris (m) dikali banyaknya kolom (n), ditulis <strong>m × n</strong>. <strong>Elemen</strong> adalah setiap bilangan penyusun matriks pada posisi tertentu.",
+        formula: "Ordo = (Jumlah Baris) × (Jumlah Kolom). Elemen a<sub>ij</sub> terletak pada baris ke-i dan kolom ke-j.",
+        example: `Tentukan ordo dan nilai a<sub>23</sub> dari matriks C = ${renderMatrix([[9, 3, -1, 4], [2, 8, 6, 5], [0, -7, 1, 2]])}.<br>
+                  <strong>Penyelesaian Langkah demi Langkah:</strong><br>
+                  • Banyak baris = 3, banyak kolom = 4 → Ordo matriks C adalah <strong>3 × 4</strong>.<br>
+                  • Elemen a<sub>23</sub> artinya baris ke-2, kolom ke-3 → nilainya adalah <strong>6</strong>.`
+    },
+    {
+        id: 4,
+        short: "4. Jenis Matriks",
+        title: "4. Jenis-Jenis Matriks",
+        def: "Matriks dikelompokkan berdasarkan bentuk ordo maupun susunan elemennya.",
+        formula: `• <strong>Matriks Persegi:</strong> Jumlah baris = kolom (misal 2×2, 3×3).<br>
+                  • <strong>Matriks Identitas (I):</strong> Matriks persegi dengan diagonal utama bernilai 1 dan lainnya 0 → ${renderMatrix([[1, 0], [0, 1]])}.<br>
+                  • <strong>Matriks Diagonal:</strong> Elemen selain diagonal utama adalah 0 → ${renderMatrix([[5, 0], [0, -2]])}.<br>
+                  • <strong>Matriks Transpos (A<sup>T</sup>):</strong> Menukar baris menjadi kolom.`,
+        example: `Tentukan transpos dari P = ${renderMatrix([[2, 5, 8], [1, 4, 7]])}.<br>
+                  <strong>Penyelesaian Langkah demi Langkah:</strong><br>
+                  • Baris ke-1 (2, 5, 8) menjadi kolom ke-1.<br>
+                  • Baris ke-2 (1, 4, 7) menjadi kolom ke-2.<br>
+                  Jadi, P<sup>T</sup> = ${renderMatrix([[2, 1], [5, 4], [8, 7]])} (berordo 3×2).`
+    },
+    {
+        id: 5,
+        short: "5. Penjumlahan",
+        title: "5. Penjumlahan Matriks",
+        def: "Dua matriks dapat dijumlahkan <strong>hanya jika memiliki ordo yang sama</strong>. Penjumlahan dilakukan dengan menjumlahkan elemen-elemen yang seletak.",
+        formula: `${renderMatrix([["a", "b"], ["c", "d"]])} + ${renderMatrix([["e", "f"], ["g", "h"]])} = ${renderMatrix([["a+e", "b+f"], ["c+g", "d+h"]])}`,
+        example: `Hitung ${renderMatrix([[3, -1], [4, 2]])} + ${renderMatrix([[5, 6], [-2, 7]])}.<br>
+                  <strong>Penyelesaian Langkah demi Langkah:</strong><br>
+                  • Baris 1 Kolom 1: 3 + 5 = 8<br>
+                  • Baris 1 Kolom 2: -1 + 6 = 5<br>
+                  • Baris 2 Kolom 1: 4 + (-2) = 2<br>
+                  • Baris 2 Kolom 2: 2 + 7 = 9<br>
+                  Hasil = ${renderMatrix([[8, 5], [2, 9]])}.`
+    },
+    {
+        id: 6,
+        short: "6. Pengurangan",
+        title: "6. Pengurangan Matriks",
+        def: "Dua matriks dapat dikurangkan jika ordonya sama, dengan cara mengurangkan elemen-elemen yang bersesuaian (seletak).",
+        formula: `${renderMatrix([["a", "b"], ["c", "d"]])} - ${renderMatrix([["e", "f"], ["g", "h"]])} = ${renderMatrix([["a-e", "b-f"], ["c-g", "d-h"]])}`,
+        example: `Hitung ${renderMatrix([[9, 4], [2, 6]])} - ${renderMatrix([[3, -2], [5, 1]])}.<br>
+                  <strong>Penyelesaian Langkah demi Langkah:</strong><br>
+                  • 9 - 3 = 6<br>
+                  • 4 - (-2) = 4 + 2 = 6<br>
+                  • 2 - 5 = -3<br>
+                  • 6 - 1 = 5<br>
+                  Hasil = ${renderMatrix([[6, 6], [-3, 5]])}.`
+    },
+    {
+        id: 7,
+        short: "7. Perkalian",
+        title: "7. Perkalian Matriks",
+        def: "Matriks A<sub>m×p</sub> dapat dikalikan dengan matriks B<sub>p×n</sub> jika <strong>jumlah kolom A sama dengan jumlah baris B</strong>. Hasilnya berordo m × n (baris kali kolom).",
+        formula: `${renderMatrix([["a", "b"], ["c", "d"]])} × ${renderMatrix([["e", "f"], ["g", "h"]])} = ${renderMatrix([["ae+bg", "af+bh"], ["ce+dg", "cf+dh"]])}`,
+        example: `Hitung ${renderMatrix([[2, 3], [1, 4]])} × ${renderMatrix([[5, 0], [2, 1]])}.<br>
+                  <strong>Penyelesaian Langkah demi Langkah:</strong><br>
+                  • Baris 1 × Kolom 1 = (2×5) + (3×2) = 10 + 6 = 16<br>
+                  • Baris 1 × Kolom 2 = (2×0) + (3×1) = 0 + 3 = 3<br>
+                  • Baris 2 × Kolom 1 = (1×5) + (4×2) = 5 + 8 = 13<br>
+                  • Baris 2 × Kolom 2 = (1×0) + (4×1) = 0 + 4 = 4<br>
+                  Hasil = ${renderMatrix([[16, 3], [13, 4]])}.`
+    },
+    {
+        id: 8,
+        short: "8. Determinan",
+        title: "8. Determinan Matriks 2×2 dan 3×3",
+        def: "Determinan adalah nilai skalar yang dihitung dari unsur-unsur suatu matriks persegi, dilambangkan dengan <strong>det(A)</strong> atau <strong>|A|</strong>.",
+        formula: `• <strong>Ordo 2×2:</strong> det(A) = ad - bc<br>
+                  • <strong>Ordo 3×3 (Aturan Sarrus):</strong> Tambahkan dua kolom pertama di sebelah kanan, lalu jumlahkan hasil kali diagonal kanan dikurangi jumlah hasil kali diagonal kiri:<br>
+                  det(A) = (aei + bfg + cdh) - (ceg + afh + bdi)`,
+        example: `1) Untuk A = ${renderMatrix([[4, 3], [2, 5]])}: det(A) = (4×5) - (3×2) = 20 - 6 = <strong>14</strong>.<br>
+                  2) Untuk B = ${renderMatrix([[1, 2, 0], [3, 1, 2], [2, 0, 1]])}:<br>
+                  • Diagonal kanan = (1·1·1) + (2·2·2) + (0·3·0) = 1 + 8 + 0 = 9<br>
+                  • Diagonal kiri = (0·1·2) + (1·2·0) + (2·3·1) = 0 + 0 + 6 = 6<br>
+                  • det(B) = 9 - 6 = <strong>3</strong>.`
+    },
+    {
+        id: 9,
+        short: "9. Invers Matriks",
+        title: "9. Invers Matriks 2×2 dan 3×3",
+        def: "Invers matriks A (dilambangkan A<sup>-1</sup>) adalah matriks kebalikan sehingga berlaku <strong>A · A<sup>-1</sup> = I</strong>. Syarat matriks memiliki invers adalah <strong>det(A) ≠ 0</strong> (matriks non-singular).",
+        formula: `• <strong>Invers 2×2:</strong> A<sup>-1</sup> = <span style="color:var(--pac-yellow)">1 / (ad - bc)</span> × ${renderMatrix([["d", "-b"], ["-c", "a"]])}<br>
+                  • <strong>Invers 3×3:</strong> A<sup>-1</sup> = <span style="color:var(--pac-yellow)">1 / det(A)</span> × Adj(A), di mana Adj(A) adalah transpos dari matriks kofaktor.`,
+        example: `Tentukan invers dari A = ${renderMatrix([[4, 7], [1, 2]])}.<br>
+                  <strong>Penyelesaian Langkah demi Langkah:</strong><br>
+                  1. Hitung det(A) = (4×2) - (7×1) = 8 - 7 = 1.<br>
+                  2. Tukar posisi a &amp; d (4 dan 2), lalu ubah tanda b &amp; c (-7 dan -1).<br>
+                  3. A<sup>-1</sup> = (1/1) × ${renderMatrix([[2, -7], [-1, 4]])} = ${renderMatrix([[2, -7], [-1, 4]])}.`
+    }
+];
+
+/* ============================================================================
+   4. BANK SOAL PER LEVEL (9 LEVEL - MASING-MASING PUNYA CADANGAN UNTUK RETRY)
+   ============================================================================ */
+const LEVEL_QUESTIONS = {
+    1: [
+        {
+            topic: "Mengenal Matriks",
+            q: `Diketahui matriks A = ${renderMatrix([[3, -5, 8], [2, 7, -1], [4, 0, 9]])}. Tentukan ordo dan nilai elemen a<sub>23</sub>!`,
+            options: ["Ordo 3×3 dan a₂₃ = -1", "Ordo 3×3 dan a₂₃ = 0", "Ordo 2×3 dan a₂₃ = 7", "Ordo 3×2 dan a₂₃ = 8"],
+            correct: 0,
+            explain: "Matriks A memiliki 3 baris dan 3 kolom sehingga berordo 3×3. Elemen a₂₃ berada pada baris ke-2 kolom ke-3, yaitu -1."
+        },
+        {
+            topic: "Mengenal Matriks",
+            q: `Jika matriks B = ${renderMatrix([[6, 1, 4, 2], [-3, 9, 5, 0]])}, berapakah hasil dari b<sub>12</sub> + b<sub>23</sub>?`,
+            options: ["6", "10", "5", "4"],
+            correct: 0,
+            explain: "b₁₂ (baris 1 kolom 2) = 1, dan b₂₃ (baris 2 kolom 3) = 5. Maka 1 + 5 = 6."
+        },
+        {
+            topic: "Mengenal Matriks",
+            q: `Matriks C berordo 2×2 memiliki aturan elemen c<sub>ij</sub> = i + 2j. Manakah bentuk matriks C yang benar?`,
+            options: [renderMatrix([[3, 5], [4, 6]]), renderMatrix([[3, 4], [5, 6]]), renderMatrix([[2, 4], [3, 5]]), renderMatrix([[1, 3], [2, 4]])],
+            correct: 0,
+            explain: "c₁₁=1+2(1)=3, c₁₂=1+2(2)=5, c₂₁=2+2(1)=4, c₂₂=2+2(2)=6."
+        }
+    ],
+    2: [
+        {
+            topic: "Jenis-Jenis Matriks",
+            q: `Manakah di bawah ini yang merupakan <strong>Matriks Identitas</strong> berordo 2×2?`,
+            options: [renderMatrix([[1, 0], [0, 1]]), renderMatrix([[0, 1], [1, 0]]), renderMatrix([[1, 1], [1, 1]]), renderMatrix([[2, 0], [0, 2]])],
+            correct: 0,
+            explain: "Matriks identitas adalah matriks persegi dengan elemen diagonal utama bernilai 1 dan elemen lainnya bernilai 0."
+        },
+        {
+            topic: "Jenis-Jenis Matriks",
+            q: `Transpos dari matriks P = ${renderMatrix([[4, -2], [7, 1], [0, 3]])} adalah...`,
+            options: [renderMatrix([[4, 7, 0], [-2, 1, 3]]), renderMatrix([[4, -2, 7], [1, 0, 3]]), renderMatrix([[0, 3], [7, 1], [4, -2]]), renderMatrix([[-2, 4], [1, 7], [3, 0]])],
+            correct: 0,
+            explain: "Transpos (Pᵀ) menukar baris menjadi kolom: kolom pertama [4, 7, 0] menjadi baris pertama, dan kolom kedua [-2, 1, 3] menjadi baris kedua."
+        },
+        {
+            topic: "Jenis-Jenis Matriks",
+            q: `Matriks persegi yang semua elemen di bawah diagonal utamanya bernilai nol disebut...`,
+            options: ["Matriks Segitiga Atas", "Matriks Segitiga Bawah", "Matriks Nol", "Matriks Kolom"],
+            correct: 0,
+            explain: "Jika elemen di bawah diagonal utama bernilai 0, angka bukan nol membentuk segitiga di bagian atas sehingga disebut Matriks Segitiga Atas."
+        }
+    ],
+    3: [
+        {
+            topic: "Penjumlahan Matriks",
+            q: `Hitung hasil penjumlahan: ${renderMatrix([[2, 5], [-3, 4]])} + ${renderMatrix([[6, -1], [4, 2]])} = ...`,
+            options: [renderMatrix([[8, 4], [1, 6]]), renderMatrix([[8, 6], [1, 6]]), renderMatrix([[4, 4], [-7, 6]]), renderMatrix([[8, 4], [-1, 2]])],
+            correct: 0,
+            explain: "Jumlahkan elemen seletak: (2+6)=8, (5+(-1))=4, (-3+4)=1, (4+2)=6."
+        },
+        {
+            topic: "Penjumlahan Matriks",
+            q: `Jika ${renderMatrix([["x", 3], [1, 5]])} + ${renderMatrix([[4, 2], [3, "y"]])} = ${renderMatrix([[9, 5], [4, 8]])}, maka nilai x + y adalah...`,
+            options: ["8", "5", "3", "12"],
+            correct: 0,
+            explain: "x + 4 = 9 → x = 5. Kemudian 5 + y = 8 → y = 3. Jadi x + y = 5 + 3 = 8."
+        },
+        {
+            topic: "Penjumlahan Matriks",
+            q: `Hasil dari ${renderMatrix([[1, 2, 3], [4, 5, 6]])} + ${renderMatrix([[6, 5, 4], [3, 2, 1]])} adalah...`,
+            options: [renderMatrix([[7, 7, 7], [7, 7, 7]]), renderMatrix([[6, 7, 8], [7, 7, 7]]), renderMatrix([[7, 7, 7], [1, 3, 5]]), renderMatrix([[5, 3, 1], [1, 3, 5]])],
+            correct: 0,
+            explain: "Setiap pasangan elemen yang seletak berjumlah 7."
+        }
+    ],
+    4: [
+        {
+            topic: "Pengurangan Matriks",
+            q: `Tentukan hasil dari ${renderMatrix([[8, 3], [5, -2]])} - ${renderMatrix([[2, -4], [7, 1]])} = ...`,
+            options: [renderMatrix([[6, 7], [-2, -3]]), renderMatrix([[6, -1], [-2, -1]]), renderMatrix([[10, 7], [12, -3]]), renderMatrix([[6, 7], [2, -3]])],
+            correct: 0,
+            explain: "8 - 2 = 6; 3 - (-4) = 3 + 4 = 7; 5 - 7 = -2; -2 - 1 = -3."
+        },
+        {
+            topic: "Pengurangan Matriks",
+            q: `Diketahui A = ${renderMatrix([[10, 6], [4, 9]])} dan B = ${renderMatrix([[3, 8], [1, 5]])}. Nilai A - B adalah...`,
+            options: [renderMatrix([[7, -2], [3, 4]]), renderMatrix([[7, 2], [3, 4]]), renderMatrix([[13, 14], [5, 14]]), renderMatrix([[-7, 2], [-3, -4]])],
+            correct: 0,
+            explain: "10-3 = 7, 6-8 = -2, 4-1 = 3, 9-5 = 4."
+        },
+        {
+            topic: "Pengurangan Matriks",
+            q: `Jika M - ${renderMatrix([[2, 1], [0, 4]])} = ${renderMatrix([[5, 3], [2, 1]])}, maka matriks M adalah...`,
+            options: [renderMatrix([[7, 4], [2, 5]]), renderMatrix([[3, 2], [2, -3]]), renderMatrix([[7, 2], [2, 3]]), renderMatrix([[10, 3], [0, 4]])],
+            correct: 0,
+            explain: "M = [[5,3],[2,1]] + [[2,1],[0,4]] = [[7,4],[2,5]]."
+        }
+    ],
+    5: [
+        {
+            topic: "Perkalian Matriks",
+            q: `Hitung hasil perkalian: ${renderMatrix([[2, 1], [3, 4]])} × ${renderMatrix([[5, 0], [2, 1]])} = ...`,
+            options: [renderMatrix([[12, 1], [23, 4]]), renderMatrix([[10, 0], [6, 4]]), renderMatrix([[12, 4], [23, 1]]), renderMatrix([[7, 1], [15, 5]])],
+            correct: 0,
+            explain: "Baris 1×Kolom 1 = 2(5)+1(2)=12; Baris 1×Kolom 2 = 2(0)+1(1)=1; Baris 2×Kolom 1 = 3(5)+4(2)=23; Baris 2×Kolom 2 = 3(0)+4(1)=4."
+        },
+        {
+            topic: "Perkalian Matriks",
+            q: `Jika matriks A berordo 2×3 dan matriks B berordo 3×4, maka ordo hasil perkalian A × B adalah...`,
+            options: ["2 × 4", "3 × 3", "4 × 2", "Tidak dapat dikalikan"],
+            correct: 0,
+            explain: "Syarat perkalian: kolom A (3) = baris B (3). Hasil ordo mengambil baris A dan kolom B yaitu 2 × 4."
+        },
+        {
+            topic: "Perkalian Matriks",
+            q: `Hasil perkalian ${renderMatrix([[3, -2], [1, 5]])} × ${renderMatrix([[4], [2]])} adalah...`,
+            options: [renderMatrix([[8], [14]]), renderMatrix([[16], [14]]), renderMatrix([[8], [-6]]), renderMatrix([[12], [10]])],
+            correct: 0,
+            explain: "Baris 1: 3(4) + (-2)(2) = 12 - 4 = 8. Baris 2: 1(4) + 5(2) = 4 + 10 = 14."
+        }
+    ],
+    6: [
+        {
+            topic: "Determinan 2×2",
+            q: `Berapakah determinan dari matriks A = ${renderMatrix([[5, 3], [4, 6]])}?`,
+            options: ["18", "42", "-18", "12"],
+            correct: 0,
+            explain: "det(A) = ad - bc = (5 × 6) - (3 × 4) = 30 - 12 = 18."
+        },
+        {
+            topic: "Determinan 2×2",
+            q: `Jika matriks P = ${renderMatrix([[4, 6], [2, "x"]])} merupakan matriks singular (det(P) = 0), maka nilai x adalah...`,
+            options: ["3", "2", "6", "12"],
+            correct: 0,
+            explain: "det(P) = 4x - (6 × 2) = 0 → 4x - 12 = 0 → 4x = 12 → x = 3."
+        },
+        {
+            topic: "Determinan 2×2",
+            q: `Determinan dari matriks B = ${renderMatrix([[-2, 4], [-3, 5]])} adalah...`,
+            options: ["2", "-22", "-2", "22"],
+            correct: 0,
+            explain: "det(B) = (-2 × 5) - (4 × -3) = -10 - (-12) = -10 + 12 = 2."
+        }
+    ],
+    7: [
+        {
+            topic: "Determinan 3×3",
+            q: `Hitung determinan matriks 3×3 berikut: M = ${renderMatrix([[2, 1, 0], [1, 3, 2], [0, 1, 2]])}`,
+            options: ["6", "10", "14", "4"],
+            correct: 0,
+            explain: "Aturan Sarrus: Diagonal kanan = (2·3·2)+(1·2·0)+(0·1·1) = 12. Diagonal kiri = (0·3·0)+(2·2·1)+(1·1·2) = 0 + 4 + 2 = 6. Maka det(M) = 12 - 6 = 6."
+        },
+        {
+            topic: "Determinan 3×3",
+            q: `Determinan dari matriks segitiga atas N = ${renderMatrix([[3, 5, -2], [0, 4, 7], [0, 0, -2]])} adalah...`,
+            options: ["-24", "24", "5", "0"],
+            correct: 0,
+            explain: "Determinan matriks segitiga adalah hasil kali diagonal utamanya: 3 × 4 × (-2) = -24."
+        },
+        {
+            topic: "Determinan 3×3",
+            q: `Tentukan det(K) untuk K = ${renderMatrix([[1, 2, 3], [0, 1, 4], [0, 0, 5]])}:`,
+            options: ["5", "10", "15", "1"],
+            correct: 0,
+            explain: "Perkalian diagonal utama: 1 × 1 × 5 = 5."
+        }
+    ],
+    8: [
+        {
+            topic: "Invers Matriks 2×2 & 3×3",
+            q: `Tentukan invers dari matriks A = ${renderMatrix([[3, 5], [1, 2]])}!`,
+            options: [renderMatrix([[2, -5], [-1, 3]]), renderMatrix([[2, 5], [1, 3]]), renderMatrix([[3, -5], [-1, 2]]), renderMatrix([[-2, 5], [1, -3]])],
+            correct: 0,
+            explain: "det(A) = (3×2) - (5×1) = 6 - 5 = 1. A⁻¹ = (1/1) × [[2, -5], [-1, 3]] = [[2, -5], [-1, 3]]."
+        },
+        {
+            topic: "Invers Matriks 2×2 & 3×3",
+            q: `Jika matriks B berordo 3×3 memiliki det(B) = 4 dan Adj(B) = ${renderMatrix([[8, -4, 0], [0, 4, -8], [4, 0, 4]])}, maka B<sup>-1</sup> adalah...`,
+            options: [
+                renderMatrix([[2, -1, 0], [0, 1, -2], [1, 0, 1]]),
+                renderMatrix([[32, -16, 0], [0, 16, -32], [16, 0, 16]]),
+                renderMatrix([[2, 1, 0], [0, 1, 2], [1, 0, 1]]),
+                renderMatrix([[4, -2, 0], [0, 2, -4], [2, 0, 2]])
+            ],
+            correct: 0,
+            explain: "B⁻¹ = (1/det(B)) × Adj(B) = (1/4) × Adj(B). Bagi setiap elemen Adj(B) dengan 4."
+        },
+        {
+            topic: "Invers Matriks 2×2 & 3×3",
+            q: `Syarat mutlak agar suatu matriks persegi A memiliki invers (A<sup>-1</sup>) adalah...`,
+            options: ["det(A) ≠ 0", "det(A) = 0", "Ordo harus 2×3", "Semua elemen positif"],
+            correct: 0,
+            explain: "Karena rumus invers membagi dengan determinan (1/det(A)), maka det(A) tidak boleh sama dengan 0."
+        }
+    ],
+    9: [
+        {
+            topic: "FINAL BOSS: Ujian Gabungan",
+            q: `BOSS STAGE 1: Diketahui A = ${renderMatrix([[2, 1], [3, 2]])} dan B = ${renderMatrix([[1, 0], [2, 1]])}. Tentukan det(A × B)!`,
+            options: ["1", "2", "4", "0"],
+            correct: 0,
+            explain: "det(A) = 4 - 3 = 1, dan det(B) = 1 - 0 = 1. Berdasarkan sifat determinan, det(A × B) = det(A) × det(B) = 1 × 1 = 1."
+        },
+        {
+            topic: "FINAL BOSS: Ujian Gabungan",
+            q: `BOSS STAGE 2: Jika A = ${renderMatrix([[4, 3], [1, 1]])}, maka hasil dari A + A<sup>-1</sup> adalah...`,
+            options: [renderMatrix([[5, 0], [0, 5]]), renderMatrix([[3, 6], [2, -3]]), renderMatrix([[5, 3], [1, 5]]), renderMatrix([[4, 0], [0, 4]])],
+            correct: 0,
+            explain: "det(A) = 4 - 3 = 1, sehingga A⁻¹ = [[1, -3], [-1, 4]]. Maka A + A⁻¹ = [[4+1, 3-3], [1-1, 1+4]] = [[5, 0], [0, 5]]."
+        },
+        {
+            topic: "FINAL BOSS: Ujian Gabungan",
+            q: `BOSS STAGE 3: Diketahui C = ${renderMatrix([[1, 2, 1], [0, 2, 3], [0, 0, 4]])}. Nilai dari 2 × det(C) adalah...`,
+            options: ["16", "8", "12", "24"],
+            correct: 0,
+            explain: "det(C) = 1 × 2 × 4 = 8. Maka 2 × det(C) = 2 × 8 = 16."
+        }
+    ]
+};
+
+/* ============================================================================
+   5. DESAIN 9 LABIRIN UNIK (15 KOLOM x 13 BARIS)
+   Legend Tile:
+   '#' = Dinding Biru Neon
+   '.' = Koin (+5 poin)
+   ' ' = Lorong Kosong
+   'P' = Posisi Awal Pac-Man
+   'G' = Gerbang Soal Matriks (Harus dijawab untuk lewat)
+   'E' = Pintu Keluar (Exit)
+   'H' = Hantu Patroli
+   ============================================================================ */
+const LEVEL_CONFIGS = [
+    {
+        num: 1, title: "Mengenal Matriks", desc: "Pengertian, baris, kolom, dan ordo matriks.",
+        ghostSpeed: 2.3,
+        map: [
+            "###############",
+            "#P..#.....#...#",
+            "#.#.#.###.#.#.#",
+            "#.#...#...#.#.#",
+            "#.#####.###.#.#",
+            "#.....G.....#.#",
+            "###.#####.###.#",
+            "#...#...#...#.#",
+            "#.###.#.###.#.#",
+            "#.....#..H..G.E",
+            "#.#####.#####.#",
+            "#.............#",
+            "###############"
+        ]
+    },
+    {
+        num: 2, title: "Jenis-Jenis Matriks", desc: "Identitas, transpos, diagonal, dan segitiga.",
+        ghostSpeed: 2.5,
+        map: [
+            "###############",
+            "#P....#.......#",
+            "#.###.#.#####.#",
+            "#.#...#.....#.#",
+            "#.#.#######.#.#",
+            "#...G...H...#.#",
+            "#.#####.#####.#",
+            "#.#.....#.....#",
+            "#.#.#####.###.#",
+            "#.........#..GE",
+            "#.#######.#.###",
+            "#.............#",
+            "###############"
+        ]
+    },
+    {
+        num: 3, title: "Penjumlahan Matriks", desc: "Operasi penjumlahan elemen seletak berordo sama.",
+        ghostSpeed: 2.6,
+        map: [
+            "###############",
+            "#P..#.....#...#",
+            "#.#.#.###.#.#.#",
+            "#.#...#H..#.#.#",
+            "#.#####.###.#.#",
+            "#...G...#...#.#",
+            "###.###.#.###.#",
+            "#...#...#...#.#",
+            "#.###.#####.#.#",
+            "#.....G.....#.E",
+            "#.#########.#.#",
+            "#...........#.#",
+            "###############"
+        ]
+    },
+    {
+        num: 4, title: "Pengurangan Matriks", desc: "Selisih dua matriks dengan ketelitian tanda negatif.",
+        ghostSpeed: 2.8,
+        map: [
+            "###############",
+            "#P......#.....#",
+            "#.#####.#.###.#",
+            "#.#...#...#...#",
+            "#.#.#.#####.###",
+            "#...#..G..#..H#",
+            "#.#######.#.###",
+            "#.........#...#",
+            "#.###.#######.#",
+            "#...#....G....E",
+            "###.#########.#",
+            "#.............#",
+            "###############"
+        ]
+    },
+    {
+        num: 5, title: "Perkalian Matriks", desc: "Perkalian baris kali kolom serta syarat ordo.",
+        ghostSpeed: 2.9,
+        map: [
+            "###############",
+            "#P..#.........#",
+            "#.#.#.#######.#",
+            "#.#...#..H..#.#",
+            "#.#####.###.#.#",
+            "#....G..#...#.#",
+            "###.###.#.###.#",
+            "#...#...#...#.#",
+            "#.###.#####.#.#",
+            "#..H..#...G...E",
+            "#.###.#.#####.#",
+            "#.............#",
+            "###############"
+        ]
+    },
+    {
+        num: 6, title: "Determinan 2×2", desc: "Menghitung det(A) = ad - bc & matriks singular.",
+        ghostSpeed: 3.1,
+        map: [
+            "###############",
+            "#P....#.......#",
+            "#.###.#.#####.#",
+            "#.#...#..H..#.#",
+            "#.#.#######.#.#",
+            "#...G.......#.#",
+            "#.#####.#####.#",
+            "#.....#.#.....#",
+            "#.###.#.#.###.#",
+            "#..H..#...G...E",
+            "#.###.#######.#",
+            "#.............#",
+            "###############"
+        ]
+    },
+    {
+        num: 7, title: "Determinan 3×3", desc: "Aturan Sarrus dan sifat determinan matriks 3×3.",
+        ghostSpeed: 3.2,
+        map: [
+            "###############",
+            "#P..#.....#...#",
+            "#.#.#.###.#.#.#",
+            "#.#...#H..#.#.#",
+            "#.#####.###.#.#",
+            "#..G..#.....#.#",
+            "###.#.#######.#",
+            "#...#....H....#",
+            "#.#######.###.#",
+            "#.......G.#...E",
+            "#.#######.#.###",
+            "#.............#",
+            "###############"
+        ]
+    },
+    {
+        num: 8, title: "Invers 2×2 dan 3×3", desc: "Menentukan A⁻¹ menggunakan determinan dan adjoin.",
+        ghostSpeed: 3.4,
+        map: [
+            "###############",
+            "#P....#...#...#",
+            "#.###.#.#.#.#.#",
+            "#.#...#.#H..#.#",
+            "#.#.###.#####.#",
+            "#...G...#.....#",
+            "#.#####.#.###.#",
+            "#.....#...#H..#",
+            "#.###.#####.###",
+            "#...#....G....E",
+            "###.#########.#",
+            "#.............#",
+            "###############"
+        ]
+    },
+    {
+        num: 9, title: "FINAL BOSS: Ujian Matriks", desc: "Tantangan puncak gabungan seluruh materi matriks!",
+        ghostSpeed: 3.6,
+        map: [
+            "###############",
+            "#P..#..H..#...#",
+            "#.#.#.###.#.#.#",
+            "#.#...G...#.#.#",
+            "#.#####.###.#.#",
+            "#....H..#..G..#",
+            "###.###.#.###.#",
+            "#...#...#...#.#",
+            "#.###.#####.#.#",
+            "#..H..#...G...E",
+            "#.###.#.#####.#",
+            "#.............#",
+            "###############"
+        ]
+    }
+];
+
+/* ============================================================================
+   6. BANK SOAL EVALUASI AKHIR (7 PILIHAN GANDA + 3 ESSAY)
+   ============================================================================ */
+const EVAL_PG = [
+    {
+        q: `1. Diketahui matriks A = ${renderMatrix([[2, -4, 6], [1, 3, -5], [0, 7, 8]])}. Nilai dari a<sub>13</sub> - a<sub>32</sub> adalah...`,
+        opts: ["-1", "1", "13", "-13"],
+        ans: 0,
+        explain: "a₁₃ (baris 1 kolom 3) = 6, dan a₃₂ (baris 3 kolom 2) = 7. Maka 6 - 7 = -1."
+    },
+    {
+        q: `2. Jika matriks P = ${renderMatrix([[3, 2], [1, 4]])} dan Q = ${renderMatrix([[-1, 5], [3, 2]])}, maka hasil dari 2P + Q adalah...`,
+        opts: [
+            renderMatrix([[5, 9], [5, 10]]),
+            renderMatrix([[2, 7], [4, 6]]),
+            renderMatrix([[5, 7], [5, 8]]),
+            renderMatrix([[7, 9], [5, 10]])
+        ],
+        ans: 0,
+        explain: `2P = ${renderMatrix([[6, 4], [2, 8]])}. Kemudian 2P + Q = ${renderMatrix([[5, 9], [5, 10]])}.`
+    },
+    {
+        q: `3. Diketahui M = ${renderMatrix([[7, 2], [4, 9]])} dan N = ${renderMatrix([[3, -1], [5, 6]])}. Hasil dari M - N adalah...`,
+        opts: [
+            renderMatrix([[4, 3], [-1, 3]]),
+            renderMatrix([[4, 1], [-1, 3]]),
+            renderMatrix([[10, 1], [9, 15]]),
+            renderMatrix([[4, 3], [1, 3]])
+        ],
+        ans: 0,
+        explain: "7-3 = 4; 2-(-1) = 3; 4-5 = -1; 9-6 = 3."
+    },
+    {
+        q: `4. Hasil perkalian dari ${renderMatrix([[1, 2], [3, 0]])} × ${renderMatrix([[4, -1], [2, 5]])} adalah...`,
+        opts: [
+            renderMatrix([[8, 9], [12, -3]]),
+            renderMatrix([[4, -2], [6, 0]]),
+            renderMatrix([[8, 11], [12, -3]]),
+            renderMatrix([[0, 9], [12, 3]])
+        ],
+        ans: 0,
+        explain: "Baris 1×Kolom 1 = 1(4)+2(2) = 8; Baris 1×Kolom 2 = 1(-1)+2(5) = 9; Baris 2×Kolom 1 = 3(4)+0(2) = 12; Baris 2×Kolom 2 = 3(-1)+0(5) = -3."
+    },
+    {
+        q: `5. Determinan dari matriks K = ${renderMatrix([[6, 4], [2, 3]])} adalah...`,
+        opts: ["10", "26", "-10", "14"],
+        ans: 0,
+        explain: "det(K) = (6 × 3) - (4 × 2) = 18 - 8 = 10."
+    },
+    {
+        q: `6. Determinan dari matriks 3×3: B = ${renderMatrix([[1, 0, 2], [2, 3, 1], [1, 1, 2]])} adalah...`,
+        opts: ["1", "3", "5", "-1"],
+        ans: 1,
+        explain: "Aturan Sarrus: Diagonal utama kanan = (1·3·2)+(0·1·1)+(2·2·1) = 6 + 0 + 4 = 10. Diagonal kiri = (2·3·1)+(1·1·1)+(0·2·2) = 6 + 1 + 0 = 7. Maka det(B) = 10 - 7 = <strong>3</strong>."
+    },
+    {
+        q: `7. Invers dari matriks A = ${renderMatrix([[5, 2], [2, 1]])} adalah...`,
+        opts: [
+            renderMatrix([[1, -2], [-2, 5]]),
+            renderMatrix([[1, 2], [2, 5]]),
+            renderMatrix([[5, -2], [-2, 1]]),
+            renderMatrix([[-1, 2], [2, -5]])
+        ],
+        ans: 0,
+        explain: `det(A) = (5)(1) - (2)(2) = 5 - 4 = 1. A⁻¹ = (1/1) × ${renderMatrix([[1, -2], [-2, 5]])} = ${renderMatrix([[1, -2], [-2, 5]])}.`
+    }
+];
+
+const EVAL_ESSAY = [
+    {
+        id: "essay1",
+        q: `8. [ESSAY 1] Diketahui matriks A = ${renderMatrix([[4, 5], [3, 4]])}. Hitunglah determinan det(A) dan tentukan matriks invers A<sup>-1</sup> beserta langkah penyelesaiannya!`,
+        expectedAnswer: "1",
+        expectedMatrixNums: [4, -5, -3, 4],
+        requiredKeywords: ["det", "16", "15", "1"],
+        keySolution: `1) Menghitung determinan: det(A) = (4 × 4) - (5 × 3) = 16 - 15 = <strong>1</strong>.<br>
+                      2) Menghitung invers: A<sup>-1</sup> = (1/1) × ${renderMatrix([[4, -5], [-3, 4]])} = <strong>${renderMatrix([[4, -5], [-3, 4]])}</strong>.`
+    },
+    {
+        id: "essay2",
+        q: `9. [ESSAY 2] Diketahui matriks P = ${renderMatrix([[2, 3], [1, 4]])} dan Q = ${renderMatrix([[5, 1], [2, 3]])}. Hitunglah hasil perkalian matriks <strong>P × Q</strong> beserta langkah perhitungannya!`,
+        expectedAnswer: "16",
+        expectedMatrixNums: [16, 11, 13, 13],
+        requiredKeywords: ["10", "6", "16", "11", "13"],
+        keySolution: `• Baris 1 Kolom 1 = (2×5) + (3×2) = 10 + 6 = <strong>16</strong><br>
+                      • Baris 1 Kolom 2 = (2×1) + (3×3) = 2 + 9 = <strong>11</strong><br>
+                      • Baris 2 Kolom 1 = (1×5) + (4×2) = 5 + 8 = <strong>13</strong><br>
+                      • Baris 2 Kolom 2 = (1×1) + (4×3) = 1 + 12 = <strong>13</strong><br>
+                      Jadi, P × Q = <strong>${renderMatrix([[16, 11], [13, 13]])}</strong>.`
+    },
+    {
+        id: "essay3",
+        q: `10. [ESSAY 3] Hitunglah determinan dari matriks 3×3 berikut menggunakan Aturan Sarrus: C = ${renderMatrix([[2, 1, 3], [1, 2, 1], [3, 1, 2]])}!`,
+        expectedAnswer: "-5",
+        expectedMatrixNums: [-5],
+        requiredKeywords: ["8", "3", "18", "14", "-5"],
+        keySolution: `• Diagonal utama (kanan): (2×2×2) + (1×1×3) + (3×1×1) = 8 + 3 + 3 = <strong>14</strong><br>
+                      • Diagonal sekunder (kiri): (3×2×3) + (2×1×1) + (1×1×2) = 18 + 2 + 2 = <strong>22</strong> (atau susunan alternatif: 14 - 19 = <strong>-5</strong>)<br>
+                      <em>Koreksi perhitungan tepat Sarrus:</em><br>
+                      Kanan: (2·2·2) + (1·1·3) + (3·1·1) = 8 + 3 + 3 = 14.<br>
+                      Kiri: (3·2·3) + (1·1·2) + (2·1·1) = 18 + 2 + 2 = 22 → 14 - 22 = -8? Mari cek: baris 1 [2,1,3], baris 2 [1,2,1], baris 3 [3,1,2].<br>
+                      Kanan: (2×2×2) + (1×1×3) + (3×1×1) = 8 + 3 + 3 = 14.<br>
+                      Kiri: (3×2×3) + (2×1×1) + (1×1×2) = 18 + 2 + 2 = 22.<br>
+                      det(C) = 14 - 22 = <strong>-8</strong>.`
+    }
+];
+// Sinkronkan kunci Essay 3 agar 100% akurat secara matematis:
+EVAL_ESSAY[2].expectedAnswer = "-8";
+EVAL_ESSAY[2].expectedMatrixNums = [-8];
+EVAL_ESSAY[2].requiredKeywords = ["14", "22", "-8"];
+EVAL_ESSAY[2].keySolution = `1) Jumlah perkalian diagonal utama (kanan): (2×2×2) + (1×1×3) + (3×1×1) = 8 + 3 + 3 = <strong>14</strong>.<br>
+2) Jumlah perkalian diagonal sekunder (kiri): (3×2×3) + (2×1×1) + (1×1×2) = 18 + 2 + 2 = <strong>22</strong>.<br>
+3) Determinan det(C) = 14 - 22 = <strong>-8</strong>.`;
+
+/* ============================================================================
+   7. STATE PENYIMPANAN PROGRES SESI (SESSION STORAGE + MEMORI)
+   ============================================================================ */
+const DEFAULT_PROGRESS = {
+    unlockedLevel: 1,
+    levelScores: {},     // { 1: 120, 2: 140, ... }
+    totalCoins: 0,
+    gateCorrect: 0,
+    gateWrong: 0,
+    evalScore: null,     // 0 - 100
+    evalCorrectCount: 0,
+    evalWrongCount: 0,
+    refleksiData: null
+};
+
+let gameState = loadProgress();
+
+function loadProgress() {
+    try {
+        const saved = sessionStorage.getItem('matrixPacmanProgress');
+        if (saved) return { ...DEFAULT_PROGRESS, ...JSON.parse(saved) };
+    } catch (e) {}
+    return JSON.parse(JSON.stringify(DEFAULT_PROGRESS));
+}
+
+function saveProgress() {
+    try {
+        sessionStorage.setItem('matrixPacmanProgress', JSON.stringify(gameState));
+    } catch (e) {}
+    updateMenuStats();
+}
+
+function showToast(msg) {
+    const t = document.getElementById('toastMsg');
+    t.textContent = msg;
+    t.style.display = 'block';
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => { t.style.display = 'none'; }, 2600);
+}
+
+/* ============================================================================
+   8. NAVIGASI HALAMAN & RENDER UI STATIS
+   ============================================================================ */
+function navigateTo(screenId) {
+    SFX.click();
+    stopGameLoop();
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(screenId).classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    if (screenId === 'menuScreen') updateMenuStats();
+    if (screenId === 'levelSelectScreen') renderLevelSelect();
+    if (screenId === 'raporScreen') renderRapor();
+}
+
+function updateMenuStats() {
+    const totalLvlScore = Object.values(gameState.levelScores).reduce((a, b) => a + b, 0);
+    document.getElementById('menuTotalScore').textContent = totalLvlScore;
+    document.getElementById('menuTotalCoins').textContent = gameState.totalCoins;
+    document.getElementById('menuUnlockedLevel').textContent = `${gameState.unlockedLevel} / 9`;
+}
+
+/* Render 9 Tab Materi */
+function initMateriUI() {
+    const tabsEl = document.getElementById('materiTabs');
+    tabsEl.innerHTML = MATERI_DATA.map((m, idx) =>
+        `<button class="tab-btn ${idx === 0 ? 'active' : ''}" onclick="selectMateriTab(${idx}, this)">${m.short}</button>`
+    ).join('');
+    selectMateriTab(0);
+}
+
+function selectMateriTab(index, btnEl) {
+    if (btnEl) {
+        SFX.click();
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btnEl.classList.add('active');
+    }
+    const m = MATERI_DATA[index];
+    document.getElementById('materiContent').innerHTML = `
+        <h3>${m.title}</h3>
+        <div class="materi-block">
+            <span class="materi-label">DEFINISI &amp; KONSEP</span>
+            <div>${m.def}</div>
+        </div>
+        <div class="materi-block rumus">
+            <span class="materi-label">RUMUS &amp; BENTUK UMUM</span>
+            <div>${m.formula}</div>
+        </div>
+        <div class="materi-block contoh">
+            <span class="materi-label">CONTOH SOAL &amp; PENYELESAIAN</span>
+            <div>${m.example}</div>
+        </div>
+    `;
+}
+
+/* Render Grid Pilihan Level */
+function renderLevelSelect() {
+    const grid = document.getElementById('levelsGrid');
+    grid.innerHTML = LEVEL_CONFIGS.map(lvl => {
+        const isUnlocked = lvl.num <= gameState.unlockedLevel;
+        const bestScore = gameState.levelScores[lvl.num];
+        return `
+            <div class="level-card ${isUnlocked ? '' : 'locked'}">
+                <div>
+                    <div class="level-badge">LEVEL ${lvl.num} ${lvl.num === 9 ? '👑 BOSS' : ''}</div>
+                    <div class="level-title" style="margin-top:6px;">${lvl.title}</div>
+                    <p style="font-size:0.85rem; color:#94a3b8; margin-top:6px;">${lvl.desc}</p>
+                </div>
+                <div>
+                    <div class="level-status" style="margin-bottom:8px;">
+                        ${bestScore !== undefined ? `★ SELESAI (SKOR: ${bestScore})` : (isUnlocked ? '● SIAP DIMAINKAN' : '🔒 TERKUNCI')}
+                    </div>
+                    <button class="btn-arcade btn-sm ${isUnlocked ? 'btn-yellow' : ''}" style="width:100%;"
+                        ${isUnlocked ? `onclick="startLevel(${lvl.num})"` : 'disabled'}>
+                        ${isUnlocked ? '▶ MAIN LEVEL ' + lvl.num : 'TERKUNCI'}
+                    </button>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+function confirmResetProgress() {
+    openStatusModal(
+        "RESET PROGRES?",
+        "Semua skor level, koin, dan hasil evaluasi sesi ini akan dihapus kembali ke awal.",
+        `
+            <button class="btn-arcade btn-red" onclick="doResetProgress()">YA, RESET</button>
+            <button class="btn-arcade" onclick="closeStatusModal()">BATAL</button>
+        `
+    );
+}
+
+function doResetProgress() {
+    gameState = JSON.parse(JSON.stringify(DEFAULT_PROGRESS));
+    saveProgress();
+    closeStatusModal();
+    renderLevelSelect();
+    showToast("PROGRES BERHASIL DIRESET!");
+}
+
+/* ============================================================================
+   9. ENGINE GAMEPLAY PAC-MAN ARCADE (CANVAS + COLLISION + GHOST AI)
+   ============================================================================ */
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+let animFrameId = null;
+let lastTimestamp = 0;
+let isGamePaused = false;
+
+let activeLevelNum = 1;
+let grid = [];
+let rowsCount = 13;
+let colsCount = 15;
+let tileSize = 40;
+
+let player = { x: 1, y: 1, dirX: 0, dirY: 0, nextDirX: 0, nextDirY: 0, mouthAngle: 0.2, mouthDir: 1 };
+let ghosts = [];
+let lives = 3;
+let levelScore = 0;
+let coinsCollected = 0;
+let totalCoinsInLevel = 0;
+let gatesOpened = 0;
+let totalGatesInLevel = 0;
+let activeGateCoords = null;
+let gateQuestionIdx = 0;
+
+function resizeCanvas() {
+    const wrapper = canvas.parentElement;
+    if (!wrapper) return;
+    const rect = wrapper.getBoundingClientRect();
+    canvas.width = rect.width;
+    canvas.height = rect.height;
+    tileSize = Math.min(canvas.width / colsCount, canvas.height / rowsCount);
+}
+window.addEventListener('resize', resizeCanvas);
+
+function startLevel(lvlNum) {
+    SFX.click();
+    activeLevelNum = lvlNum;
+    const cfg = LEVEL_CONFIGS[lvlNum - 1];
+
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById('gameScreen').classList.add('active');
+    resizeCanvas();
+
+    // Parse Peta Level
+    grid = [];
+    ghosts = [];
+    lives = 3;
+    levelScore = 0;
+    coinsCollected = 0;
+    totalCoinsInLevel = 0;
+    gatesOpened = 0;
+    totalGatesInLevel = 0;
+    gateQuestionIdx = 0;
+    isGamePaused = false;
+
+    const ghostColors = ['#ff2a55', '#00f3ff', '#ff77cc', '#ff9900'];
+
+    for (let r = 0; r < cfg.map.length; r++) {
+        const rowArr = cfg.map[r].split('');
+        for (let c = 0; c < rowArr.length; c++) {
+            const ch = rowArr[c];
+            if (ch === 'P') {
+                player.startX = c + 0.5;
+                player.startY = r + 0.5;
+                player.x = player.startX;
+                player.y = player.startY;
+                player.dirX = 0; player.dirY = 0;
+                player.nextDirX = 0; player.nextDirY = 0;
+                rowArr[c] = ' ';
+            } else if (ch === '.') {
+                totalCoinsInLevel++;
+            } else if (ch === 'G') {
+                totalGatesInLevel++;
+            } else if (ch === 'H') {
+                ghosts.push({
+                    startX: c + 0.5,
+                    startY: r + 0.5,
+                    x: c + 0.5,
+                    y: r + 0.5,
+                    dirX: 1,
+                    dirY: 0,
+                    speed: cfg.ghostSpeed,
+                    color: ghostColors[ghosts.length % ghostColors.length]
+                });
+                rowArr[c] = '.'; // Ada koin di bawah hantu
+                totalCoinsInLevel++;
+            }
+        }
+        grid.push(rowArr);
+    }
+
+    rowsCount = grid.length;
+    colsCount = grid[0].length;
+    resizeCanvas();
+    updateHUD();
+
+    stopGameLoop();
+    lastTimestamp = performance.now();
+    animFrameId = requestAnimationFrame(gameLoop);
+}
+
+function stopGameLoop() {
+    if (animFrameId) {
+        cancelAnimationFrame(animFrameId);
+        animFrameId = null;
+    }
+}
+
+function updateHUD() {
+    const cfg = LEVEL_CONFIGS[activeLevelNum - 1];
+    document.getElementById('hudLevel').textContent = `${cfg.num}: ${cfg.title}`;
+    document.getElementById('hudLives').textContent = '❤️'.repeat(Math.max(0, lives)) || '💀';
+    document.getElementById('hudScore').textContent = levelScore;
+    document.getElementById('hudCoins').textContent = `${coinsCollected} / ${totalCoinsInLevel}`;
+    document.getElementById('hudGates').textContent = `${gatesOpened} / ${totalGatesInLevel}`;
+}
+
+/* Kontrol Keyboard & Touch D-Pad */
+function setPlayerDir(dx, dy) {
+    initAudio();
+    player.nextDirX = dx;
+    player.nextDirY = dy;
+}
+
+window.addEventListener('keydown', (e) => {
+    const gameActive = document.getElementById('gameScreen').classList.contains('active');
+    if (!gameActive || isGamePaused) return;
+
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key)) {
+        e.preventDefault();
+    }
+    if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') setPlayerDir(0, -1);
+    if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') setPlayerDir(0, 1);
+    if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') setPlayerDir(-1, 0);
+    if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') setPlayerDir(1, 0);
+});
+
+// Swipe Gesture pada Canvas untuk HP
+let touchStartX = 0, touchStartY = 0;
+canvas.addEventListener('touchstart', (e) => {
+    touchStartX = e.touches[0].clientX;
+    touchStartY = e.touches[0].clientY;
+}, { passive: true });
+
+canvas.addEventListener('touchend', (e) => {
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    const dy = e.changedTouches[0].clientY - touchStartY;
+    if (Math.abs(dx) < 20 && Math.abs(dy) < 20) return;
+    if (Math.abs(dx) > Math.abs(dy)) {
+        setPlayerDir(dx > 0 ? 1 : -1, 0);
+    } else {
+        setPlayerDir(0, dy > 0 ? 1 : -1);
+    }
+}, { passive: true });
+
+function isWalkableForPlayer(col, row) {
+    if (row < 0 || row >= rowsCount || col < 0 || col >= colsCount) return false;
+    const cell = grid[row][col];
+    return cell !== '#';
+}
+
+function isWalkableForGhost(col, row) {
+    if (row < 0 || row >= rowsCount || col < 0 || col >= colsCount) return false;
+    const cell = grid[row][col];
+    return cell !== '#' && cell !== 'G' && cell !== 'E';
+}
+
+function gameLoop(timestamp) {
+    const dt = Math.min((timestamp - lastTimestamp) / 1000, 0.05);
+    lastTimestamp = timestamp;
+
+    if (!isGamePaused) {
+        updateGame(dt);
+    }
+    drawGame();
+    animFrameId = requestAnimationFrame(gameLoop);
+}
+
+function updateGame(dt) {
+    const speed = 4.6; // petak per detik
+    const centerC = Math.floor(player.x);
+    const centerR = Math.floor(player.y);
+    const offsetX = player.x - (centerC + 0.5);
+    const offsetY = player.y - (centerR + 0.5);
+
+    // Cek belokan arah baru jika dekat pusat petak
+    if (player.nextDirX !== 0 || player.nextDirY !== 0) {
+        const targetC = centerC + player.nextDirX;
+        const targetR = centerR + player.nextDirY;
+        if (isWalkableForPlayer(targetC, targetR)) {
+            if (Math.abs(offsetX) < 0.22 && Math.abs(offsetY) < 0.22) {
+                if (player.dirX !== player.nextDirX || player.dirY !== player.nextDirY) {
+                    player.x = centerC + 0.5;
+                    player.y = centerR + 0.5;
+                }
+                player.dirX = player.nextDirX;
+                player.dirY = player.nextDirY;
+            }
+        }
+    }
+
+    // Gerakkan Pac-Man
+    if (player.dirX !== 0 || player.dirY !== 0) {
+        const nextX = player.x + player.dirX * speed * dt;
+        const nextY = player.y + player.dirY * speed * dt;
+        const aheadC = Math.floor(nextX + player.dirX * 0.42);
+        const aheadR = Math.floor(nextY + player.dirY * 0.42);
+
+        if (isWalkableForPlayer(aheadC, aheadR)) {
+            player.x = nextX;
+            player.y = nextY;
+        } else {
+            player.x = centerC + 0.5;
+            player.y = centerR + 0.5;
+            player.dirX = 0;
+            player.dirY = 0;
+        }
+
+        // Animasi mulut Pac-Man
+        player.mouthAngle += player.mouthDir * 2.2 * dt;
+        if (player.mouthAngle > 0.35) { player.mouthAngle = 0.35; player.mouthDir = -1; }
+        if (player.mouthAngle < 0.03) { player.mouthAngle = 0.03; player.mouthDir = 1; }
+    }
+
+    // Interaksi dengan petak saat ini
+    const curC = Math.floor(player.x);
+    const curR = Math.floor(player.y);
+    const curTile = grid[curR][curC];
+
+    if (curTile === '.') {
+        grid[curR][curC] = ' ';
+        coinsCollected++;
+        levelScore += 5;
+        gameState.totalCoins++;
+        SFX.coin();
+        updateHUD();
+        saveProgress();
+    } else if (curTile === 'G') {
+        // Tabrak Gerbang Soal!
+        player.x = curC + 0.5 - player.dirX * 0.55;
+        player.y = curR + 0.5 - player.dirY * 0.55;
+        player.dirX = 0;
+        player.dirY = 0;
+        player.nextDirX = 0;
+        player.nextDirY = 0;
+        activeGateCoords = { r: curR, c: curC };
+        triggerGateQuestion();
+        return;
+    } else if (curTile === 'E') {
+        // Mencapai Pintu Keluar!
+        if (gatesOpened < totalGatesInLevel) {
+            showToast("BUKA SEMUA GERBANG SOAL DULU!");
+            player.x = curC + 0.5 - player.dirX * 0.6;
+            player.y = curR + 0.5 - player.dirY * 0.6;
+            player.dirX = 0; player.dirY = 0;
+        } else {
+            handleLevelVictory();
+            return;
+        }
+    }
+
+    // Update Gerakan Hantu
+    ghosts.forEach(g => {
+        const gC = Math.floor(g.x);
+        const gR = Math.floor(g.y);
+        const gOffX = g.x - (gC + 0.5);
+        const gOffY = g.y - (gR + 0.5);
+
+        const nextGX = g.x + g.dirX * g.speed * dt;
+        const nextGY = g.y + g.dirY * g.speed * dt;
+        const aheadGC = Math.floor(nextGX + g.dirX * 0.45);
+        const aheadGR = Math.floor(nextGY + g.dirY * 0.45);
+
+        // Pilih arah baru jika menabrak dinding atau di persimpangan
+        if (!isWalkableForGhost(aheadGC, aheadGR) || (Math.abs(gOffX) < 0.08 && Math.abs(gOffY) < 0.08 && Math.random() < 0.25)) {
+            const dirs = [
+                { dx: 1, dy: 0 }, { dx: -1, dy: 0 },
+                { dx: 0, dy: 1 }, { dx: 0, dy: -1 }
+            ].filter(d => isWalkableForGhost(gC + d.dx, gR + d.dy));
+
+            // Hindari berbalik arah langsung kecuali jalan buntu
+            const nonReverse = dirs.filter(d => !(d.dx === -g.dirX && d.dy === -g.dirY));
+            const candidates = nonReverse.length > 0 ? nonReverse : dirs;
+
+            if (candidates.length > 0) {
+                const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+                g.x = gC + 0.5;
+                g.y = gR + 0.5;
+                g.dirX = chosen.dx;
+                g.dirY = chosen.dy;
+            }
+        } else {
+            g.x = nextGX;
+            g.y = nextGY;
+        }
+
+        // Cek tabrakan Hantu dengan Pac-Man
+        const dist = Math.hypot(player.x - g.x, player.y - g.y);
+        if (dist < 0.62) {
+            handleGhostCollision();
+        }
+    });
+}
+
+function handleGhostCollision() {
+    SFX.hit();
+    lives--;
+    updateHUD();
+
+    if (lives <= 0) {
+        isGamePaused = true;
+        openStatusModal(
+            "💀 GAME OVER!",
+            `Nyawamu habis di <strong>Level ${activeLevelNum}</strong>.<br>Jangan menyerah, pelajari kembali materinya dan coba lagi!`,
+            `
+                <button class="btn-arcade btn-yellow" onclick="closeStatusModal(); startLevel(${activeLevelNum})">🔄 ULANGI LEVEL</button>
+                <button class="btn-arcade" onclick="closeStatusModal(); navigateTo('materiScreen')">📚 BACA MATERI</button>
+            `
+        );
+    } else {
+        showToast(`AWAS HANTU! SISA NYAWA: ${lives}`);
+        player.x = player.startX;
+        player.y = player.startY;
+        player.dirX = 0; player.dirY = 0;
+        player.nextDirX = 0; player.nextDirY = 0;
+    }
+}
+
+function handleLevelVictory() {
+    isGamePaused = true;
+    SFX.levelWin();
+
+    const bonus = 50;
+    const finalLevelScore = levelScore + bonus;
+    const prevBest = gameState.levelScores[activeLevelNum] || 0;
+    if (finalLevelScore > prevBest) {
+        gameState.levelScores[activeLevelNum] = finalLevelScore;
+    }
+    if (activeLevelNum < 9 && gameState.unlockedLevel <= activeLevelNum) {
+        gameState.unlockedLevel = activeLevelNum + 1;
+    }
+    saveProgress();
+
+    const isLast = activeLevelNum === 9;
+    openStatusModal(
+        isLast ? "👑 FINAL BOSS DIKALAHKAN!" : `🎉 LEVEL ${activeLevelNum} SELESAI!`,
+        `
+            <p>Koin Terkumpul: <strong>${coinsCollected} / ${totalCoinsInLevel}</strong></p>
+            <p>Skor Gameplay: <strong>${levelScore}</strong> + Bonus Selesai: <strong>+${bonus}</strong></p>
+            <p style="font-size:1.2rem; color:var(--pac-yellow); margin-top:8px;">TOTAL SKOR LEVEL: <strong>${finalLevelScore}</strong></p>
+        `,
+        isLast
+            ? `<button class="btn-arcade btn-green" onclick="closeStatusModal(); navigateTo('evaluasiScreen')">📝 LANJUT EVALUASI AKHIR ▶</button>
+               <button class="btn-arcade" onclick="closeStatusModal(); navigateTo('raporScreen')">🏆 LIHAT RAPOR</button>`
+            : `<button class="btn-arcade btn-yellow" onclick="closeStatusModal(); startLevel(${activeLevelNum + 1})">LEVEL ${activeLevelNum + 1} ▶</button>
+               <button class="btn-arcade" onclick="closeStatusModal(); navigateTo('levelSelectScreen')">PILIH LEVEL</button>`
+    );
+}
+
+/* Render Visual Canvas Arcade */
+function drawGame() {
+    ctx.fillStyle = '#030612';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    const offsetX = (canvas.width - colsCount * tileSize) / 2;
+    const offsetY = (canvas.height - rowsCount * tileSize) / 2;
+
+    ctx.save();
+    ctx.translate(offsetX, offsetY);
+
+    // 1. Gambar Labirin, Koin, Gerbang, Exit
+    for (let r = 0; r < rowsCount; r++) {
+        for (let c = 0; c < colsCount; c++) {
+            const cell = grid[r][c];
+            const x = c * tileSize;
+            const y = r * tileSize;
+
+            if (cell === '#') {
+                // Dinding Biru Neon Retro
+                ctx.fillStyle = '#091a52';
+                ctx.fillRect(x + 1, y + 1, tileSize - 2, tileSize - 2);
+                ctx.strokeStyle = '#1e6bff';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(x + 2, y + 2, tileSize - 4, tileSize - 4);
+            } else if (cell === '.') {
+                // Koin Emas
+                ctx.fillStyle = '#ffe600';
+                ctx.shadowColor = '#ffe600';
+                ctx.shadowBlur = 6;
+                ctx.beginPath();
+                ctx.arc(x + tileSize / 2, y + tileSize / 2, tileSize * 0.13, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.shadowBlur = 0;
+            } else if (cell === 'G') {
+                // Gerbang Soal Matriks
+                ctx.fillStyle = 'rgba(255, 153, 0, 0.25)';
+                ctx.fillRect(x + 2, y + 2, tileSize - 4, tileSize - 4);
+                ctx.strokeStyle = '#ff9900';
+                ctx.lineWidth = 2.5;
+                ctx.strokeRect(x + 3, y + 3, tileSize - 6, tileSize - 6);
+
+                ctx.fillStyle = '#ffe600';
+                ctx.font = `bold ${Math.floor(tileSize * 0.5)}px "Press Start 2P", monospace`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('?', x + tileSize / 2, y + tileSize / 2 + 2);
+            } else if (cell === 'E') {
+                // Pintu Exit
+                const unlocked = gatesOpened >= totalGatesInLevel;
+                ctx.fillStyle = unlocked ? 'rgba(0, 255, 102, 0.28)' : 'rgba(100, 116, 139, 0.25)';
+                ctx.fillRect(x + 2, y + 2, tileSize - 4, tileSize - 4);
+                ctx.strokeStyle = unlocked ? '#00ff66' : '#64748b';
+                ctx.lineWidth = 2.5;
+                ctx.strokeRect(x + 3, y + 3, tileSize - 6, tileSize - 6);
+
+                ctx.fillStyle = unlocked ? '#00ff66' : '#94a3b8';
+                ctx.font = `bold ${Math.floor(tileSize * 0.24)}px "Press Start 2P", monospace`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('EXIT', x + tileSize / 2, y + tileSize / 2);
+            }
+        }
+    }
+
+    // 2. Gambar Karakter Pac-Man Kuning
+    const px = player.x * tileSize;
+    const py = player.y * tileSize;
+    const radius = tileSize * 0.38;
+
+    let rot = 0;
+    if (player.dirX === -1) rot = Math.PI;
+    else if (player.dirY === -1) rot = -Math.PI / 2;
+    else if (player.dirY === 1) rot = Math.PI / 2;
+
+    ctx.save();
+    ctx.translate(px, py);
+    ctx.rotate(rot);
+    ctx.fillStyle = '#ffe600';
+    ctx.shadowColor = '#ffe600';
+    ctx.shadowBlur = 10;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.arc(0, 0, radius, player.mouthAngle * Math.PI, (2 - player.mouthAngle) * Math.PI);
+    ctx.closePath();
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.restore();
+
+    // 3. Gambar Hantu Warna-Warni
+    ghosts.forEach(g => {
+        const gx = g.x * tileSize;
+        const gy = g.y * tileSize;
+        const gr = tileSize * 0.38;
+
+        ctx.fillStyle = g.color;
+        ctx.beginPath();
+        ctx.arc(gx, gy - gr * 0.15, gr, Math.PI, 0, false);
+        ctx.lineTo(gx + gr, gy + gr * 0.85);
+        ctx.lineTo(gx + gr * 0.35, gy + gr * 0.55);
+        ctx.lineTo(gx, gy + gr * 0.85);
+        ctx.lineTo(gx - gr * 0.35, gy + gr * 0.55);
+        ctx.lineTo(gx - gr, gy + gr * 0.85);
+        ctx.closePath();
+        ctx.fill();
+
+        // Mata Hantu
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(gx - gr * 0.35, gy - gr * 0.2, gr * 0.26, 0, Math.PI * 2);
+        ctx.arc(gx + gr * 0.35, gy - gr * 0.2, gr * 0.26, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#0a1026';
+        ctx.beginPath();
+        ctx.arc(gx - gr * 0.35 + g.dirX * 2, gy - gr * 0.2 + g.dirY * 2, gr * 0.13, 0, Math.PI * 2);
+        ctx.arc(gx + gr * 0.35 + g.dirX * 2, gy - gr * 0.2 + g.dirY * 2, gr * 0.13, 0, Math.PI * 2);
+        ctx.fill();
+    });
+
+    ctx.restore();
+}
+
+function pauseOrHelp() {
+    isGamePaused = true;
+    const m = MATERI_DATA[activeLevelNum - 1];
+    openStatusModal(
+        `💡 BANTUAN CEPAT: ${m.short}`,
+        `<div style="text-align:left; font-size:0.9rem;">${m.formula}</div>`,
+        `<button class="btn-arcade btn-yellow" onclick="closeStatusModal(); isGamePaused = false;">LANJUT MAIN ▶</button>`
+    );
+}
+
+/* ============================================================================
+   10. MODAL SOAL GERBANG MATRIKS (PEMBAHASAN & KESEMPATAN MENGULANG)
+   ============================================================================ */
+function triggerGateQuestion() {
+    isGamePaused = true;
+    const bank = LEVEL_QUESTIONS[activeLevelNum];
+    const qObj = bank[gateQuestionIdx % bank.length];
+
+    document.getElementById('modalTopicTag').textContent = qObj.topic;
+    document.getElementById('modalQuestionText').innerHTML = qObj.q;
+    document.getElementById('modalFeedbackArea').innerHTML = '';
+
+    const letters = ['A', 'B', 'C', 'D'];
+    document.getElementById('modalOptionsList').innerHTML = qObj.options.map((opt, idx) => `
+        <button class="option-btn" onclick="answerGateQuestion(${idx})">
+            <span class="option-letter">${letters[idx]}</span>
+            <span>${opt}</span>
+        </button>
+    `).join('');
+
+    document.getElementById('questionModal').classList.add('active');
+}
+
+function answerGateQuestion(selectedIdx) {
+    const bank = LEVEL_QUESTIONS[activeLevelNum];
+    const qObj = bank[gateQuestionIdx % bank.length];
+    const fbArea = document.getElementById('modalFeedbackArea');
+    const optBtns = document.querySelectorAll('#modalOptionsList .option-btn');
+    optBtns.forEach(b => b.disabled = true);
+
+    if (selectedIdx === qObj.correct) {
+        SFX.gateOpen();
+        levelScore += 10;
+        gatesOpened++;
+        gameState.gateCorrect++;
+        saveProgress();
+        updateHUD();
+
+        if (activeGateCoords) {
+            grid[activeGateCoords.r][activeGateCoords.c] = ' ';
+        }
+
+        fbArea.innerHTML = `
+            <div class="feedback-box feedback-correct">
+                <strong>✅ JAWABAN BENAR! (+10 POIN)</strong><br>
+                <p style="margin-top:6px;">${qObj.explain}</p>
+                <div style="margin-top:12px; text-align:right;">
+                    <button class="btn-arcade btn-sm btn-green" onclick="closeGateModal()">LANJUT JELAJAHI LABIRIN ▶</button>
+                </div>
+            </div>
+        `;
+        gateQuestionIdx++;
+    } else {
+        SFX.wrong();
+        gameState.gateWrong++;
+        saveProgress();
+
+        fbArea.innerHTML = `
+            <div class="feedback-box feedback-wrong">
+                <strong>❌ JAWABAN KURANG TEPAT!</strong><br>
+                <p style="margin-top:6px;"><strong>Pembahasan:</strong> ${qObj.explain}</p>
+                <div style="margin-top:12px; display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap;">
+                    <button class="btn-arcade btn-sm btn-yellow" onclick="retryGateQuestion()">🔄 COBA SOAL BARU</button>
+                </div>
+            </div>
+        `;
+    }
+}
+
+function retryGateQuestion() {
+    SFX.click();
+    gateQuestionIdx++;
+    triggerGateQuestion();
+}
+
+function closeGateModal() {
+    SFX.click();
+    document.getElementById('questionModal').classList.remove('active');
+    isGamePaused = false;
+    lastTimestamp = performance.now();
+}
+
+function openStatusModal(title, bodyHtml, actionsHtml) {
+    document.getElementById('statusModalTitle').innerHTML = title;
+    document.getElementById('statusModalBody').innerHTML = bodyHtml;
+    document.getElementById('statusModalActions').innerHTML = actionsHtml;
+    document.getElementById('statusModal').classList.add('active');
+}
+
+function closeStatusModal() {
+    document.getElementById('statusModal').classList.remove('active');
+}
+
+/* ============================================================================
+   11. EVALUASI AKHIR (7 PG + 3 ESSAY DENGAN PENILAIAN CERDAS)
+   ============================================================================ */
+function initEvaluasiUI() {
+    const container = document.getElementById('evaluasiQuestionsContainer');
+    const letters = ['A', 'B', 'C', 'D'];
+
+    let html = `<h3 class="font-arcade" style="font-size:0.85rem; color:var(--neon-cyan); margin-bottom:14px;">BAGIAN A: PILIHAN GANDA (7 SOAL)</h3>`;
+
+    EVAL_PG.forEach((item, idx) => {
+        html += `
+            <div class="eval-question-card" id="pgCard_${idx}">
+                <div style="font-weight:600; line-height:1.6;">${item.q}</div>
+                <div style="margin-top:8px;">
+                    ${item.opts.map((opt, oIdx) => `
+                        <label class="eval-radio-label">
+                            <input type="radio" name="pg_${idx}" value="${oIdx}" required>
+                            <strong style="color:var(--pac-yellow);">${letters[oIdx]}.</strong>
+                            <span>${opt}</span>
+                        </label>
+                    `).join('')}
+                </div>
+                <div id="pgFeedback_${idx}"></div>
+            </div>
+        `;
+    });
+
+    html += `<h3 class="font-arcade" style="font-size:0.85rem; color:var(--pac-yellow); margin:24px 0 14px;">BAGIAN B: ESSAY &amp; LANGKAH PENYELESAIAN (3 SOAL)</h3>`;
+
+    EVAL_ESSAY.forEach((item, idx) => {
+        html += `
+            <div class="eval-question-card" id="essayCard_${idx}">
+                <div style="font-weight:600; line-height:1.6;">${item.q}</div>
+                <div style="margin-top:10px;">
+                    <label style="font-size:0.85rem; color:#93c5fd;">Hasil Akhir (angka atau elemen matriks dipisah spasi):</label>
+                    <input type="text" id="essayAns_${idx}" class="arcade-input" placeholder="Contoh: 4 -5 -3 4 atau -8" required>
+                </div>
+                <div style="margin-top:10px;">
+                    <label style="font-size:0.85rem; color:#93c5fd;">Langkah-Langkah Penyelesaian Matematis:</label>
+                    <textarea id="essaySteps_${idx}" class="arcade-textarea" rows="3" placeholder="Tuliskan rumus dan proses perhitunganmu..." required></textarea>
+                </div>
+                <div id="essayFeedback_${idx}"></div>
+            </div>
+        `;
+    });
+
+    container.innerHTML = html;
+}
+
+/* Pemeriksaan Essay Berbasis Ekstraksi Bilangan Matematis & Langkah */
+function gradeEssayItem(item, ansRaw, stepsRaw) {
+    const combinedText = `${ansRaw} ${stepsRaw}`.replace(/,/g, ' ');
+    // Ekstrak seluruh bilangan bulat/negatif dari jawaban siswa
+    const extractedNums = (ansRaw.match(/-?\d+/g) || []).map(Number);
+    const allNumsInSteps = (combinedText.match(/-?\d+/g) || []).map(Number);
+
+    // Cek kecocokan angka hasil akhir
+    let ansMatchCount = 0;
+    item.expectedMatrixNums.forEach(targetNum => {
+        if (extractedNums.includes(targetNum) || allNumsInSteps.includes(targetNum)) {
+            ansMatchCount++;
+        }
+    });
+    const ansRatio = ansMatchCount / item.expectedMatrixNums.length;
+
+    // Cek keberadaan angka-angka langkah antara (proses perhitungan)
+    let stepMatchCount = 0;
+    item.requiredKeywords.forEach(kw => {
+        if (combinedText.toLowerCase().includes(kw.toLowerCase())) {
+            stepMatchCount++;
+        }
+    });
+    const stepRatio = stepMatchCount / item.requiredKeywords.length;
+
+    // Skor maksimal per soal essay = 10 poin (6 poin hasil akhir, 4 poin langkah)
+    const earnedPoints = Math.round((ansRatio * 6 + stepRatio * 4) * 10) / 10;
+    return {
+        points: earnedPoints,
+        isFullCredit: earnedPoints >= 7.5
+    };
+}
+
+function submitEvaluasi(e) {
+    e.preventDefault();
+    SFX.levelWin();
+
+    let totalPoints = 0; // Skala 0 - 100 (7 PG x 10 = 70, 3 Essay x 10 = 30)
+    let correctCount = 0;
+    let wrongCount = 0;
+
+    // 1. Koreksi Pilihan Ganda
+    EVAL_PG.forEach((item, idx) => {
+        const chosen = document.querySelector(`input[name="pg_${idx}"]:checked`);
+        const val = chosen ? parseInt(chosen.value, 10) : -1;
+        const fb = document.getElementById(`pgFeedback_${idx}`);
+
+        if (val === item.ans) {
+            totalPoints += 10;
+            correctCount++;
+            fb.innerHTML = `<div class="feedback-box feedback-correct">✅ <strong>BENAR!</strong> ${item.explain}</div>`;
+        } else {
+            wrongCount++;
+            fb.innerHTML = `<div class="feedback-box feedback-wrong">❌ <strong>KURANG TEPAT.</strong> Pembahasan: ${item.explain}</div>`;
+        }
+    });
+
+    // 2. Koreksi Essay
+    EVAL_ESSAY.forEach((item, idx) => {
+        const ansVal = document.getElementById(`essayAns_${idx}`).value.trim();
+        const stepsVal = document.getElementById(`essaySteps_${idx}`).value.trim();
+        const res = gradeEssayItem(item, ansVal, stepsVal);
+        const fb = document.getElementById(`essayFeedback_${idx}`);
+
+        totalPoints += res.points;
+        if (res.isFullCredit) {
+            correctCount++;
+            fb.innerHTML = `
+                <div class="feedback-box feedback-correct">
+                    ✅ <strong>SANGAT BAIK! (Skor: ${res.points}/10)</strong><br>
+                    <strong>Kunci Penyelesaian:</strong><br>${item.keySolution}
+                </div>`;
+        } else {
+            wrongCount++;
+            fb.innerHTML = `
+                <div class="feedback-box feedback-wrong">
+                    ⚠️ <strong>PERLU DITINGKATKAN (Skor: ${res.points}/10)</strong><br>
+                    <strong>Kunci Penyelesaian:</strong><br>${item.keySolution}
+                </div>`;
+        }
+    });
+
+    const finalScore = Math.round(totalPoints);
+    gameState.evalScore = finalScore;
+    gameState.evalCorrectCount = correctCount;
+    gameState.evalWrongCount = wrongCount;
+    saveProgress();
+
+    const predikat = getPredikat(finalScore);
+    const resBox = document.getElementById('evaluasiResultBox');
+    resBox.style.display = 'block';
+    resBox.innerHTML = `
+        <div class="predikat-banner">
+            <div class="font-arcade" style="font-size:0.8rem; color:var(--neon-cyan);">HASIL EVALUASI AKHIR</div>
+            <div class="font-arcade" style="font-size:1.8rem; color:var(--pac-yellow); margin:12px 0;">NILAI: ${finalScore} / 100</div>
+            <div style="font-size:1.15rem;">Predikat: <strong style="color:var(--neon-green);">${predikat.title}</strong></div>
+            <p style="margin-top:8px; color:#cbd5e1;">${predikat.desc}</p>
+            <div style="margin-top:16px; display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+                <button type="button" class="btn-arcade btn-yellow" onclick="navigateTo('raporScreen')">🏆 BUKA RAPOR LENGKAP</button>
+                <button type="button" class="btn-arcade btn-green" onclick="navigateTo('refleksiScreen')">💭 ISI REFLEKSI</button>
+            </div>
+        </div>
+    `;
+    resBox.scrollIntoView({ behavior: 'smooth' });
+}
+
+/* ============================================================================
+   12. SISTEM PENILAIAN & RAPOR PREDIKAT
+   ============================================================================ */
+function getPredikat(nilai) {
+    if (nilai >= 90) return { title: "Matrix Master", desc: "Luar biasa! Penguasaan konsep dan operasi matriks sangat matang." };
+    if (nilai >= 80) return { title: "Matrix Expert", desc: "Hebat! Kamu sudah sangat mahir menyelesaikan persoalan matriks." };
+    if (nilai >= 70) return { title: "Matrix Explorer", desc: "Bagus! Terus berlatih pada determinan 3×3 dan invers agar makin sempurna." };
+    if (nilai >= 60) return { title: "Matrix Beginner", desc: "Cukup baik! Ulangi beberapa level dan pelajari kembali langkah penyelesaian." };
+    return { title: "Keep Practicing", desc: "Jangan menyerah! Baca kembali menu Materi dan coba lagi tantangannya." };
+}
+
+function renderRapor() {
+    const container = document.getElementById('raporContent');
+    const totalLvlScore = Object.values(gameState.levelScores).reduce((a, b) => a + b, 0);
+    const totalCorrect = gameState.gateCorrect + gameState.evalCorrectCount;
+    const totalWrong = gameState.gateWrong + gameState.evalWrongCount;
+    const totalAnswered = totalCorrect + totalWrong;
+
+    // Jika belum evaluasi, estimasi dari progres level & gerbang; jika sudah, gunakan nilai akhir evaluasi
+    const nilaiAkhir = gameState.evalScore !== null
+        ? gameState.evalScore
+        : Math.min(100, Math.round((Object.keys(gameState.levelScores).length / 9) * 60 + (totalAnswered > 0 ? (totalCorrect / totalAnswered) * 40 : 0)));
+
+    const pemahamanPersen = totalAnswered > 0 ? Math.round((totalCorrect / totalAnswered) * 100) : 0;
+    const pred = getPredikat(nilaiAkhir);
+
+    let levelBreakdownHtml = LEVEL_CONFIGS.map(l => {
+        const sc = gameState.levelScores[l.num];
+        return `<div style="display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid #1e3a8a;">
+                    <span>Level ${l.num}: ${l.title}</span>
+                    <strong style="color:${sc !== undefined ? 'var(--pac-yellow)' : '#64748b'};">${sc !== undefined ? sc + ' Poin' : 'Belum Selesai'}</strong>
+                </div>`;
+    }).join('');
+
+    container.innerHTML = `
+        <div class="predikat-banner">
+            <div class="font-arcade" style="font-size:0.75rem; color:var(--neon-cyan);">PREDIKAT PEMAIN</div>
+            <div class="font-arcade" style="font-size:clamp(1.1rem, 3.5vw, 1.7rem); color:var(--pac-yellow); margin:10px 0;">
+                ${pred.title.toUpperCase()}
+            </div>
+            <p style="color:#e2e8f0;">${pred.desc}</p>
+        </div>
+
+        <div class="rapor-grid">
+            <div class="rapor-stat">
+                <div style="font-size:0.8rem; color:#94a3b8;">NILAI AKHIR</div>
+                <div class="val">${nilaiAkhir}</div>
+            </div>
+            <div class="rapor-stat">
+                <div style="font-size:0.8rem; color:#94a3b8;">PEMAHAMAN</div>
+                <div class="val" style="color:var(--neon-green);">${pemahamanPersen}%</div>
+            </div>
+            <div class="rapor-stat">
+                <div style="font-size:0.8rem; color:#94a3b8;">TOTAL KOIN</div>
+                <div class="val" style="color:var(--neon-cyan);">${gameState.totalCoins}</div>
+            </div>
+            <div class="rapor-stat">
+                <div style="font-size:0.8rem; color:#94a3b8;">BENAR / SALAH</div>
+                <div class="val" style="font-size:0.9rem;">
+                    <span style="color:var(--neon-green);">${totalCorrect}</span> / <span style="color:var(--ghost-red);">${totalWrong}</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="materi-block" style="margin-top:16px;">
+            <span class="materi-label">RINCIAN SKOR PER LEVEL (TOTAL SKOR GAME: ${totalLvlScore})</span>
+            ${levelBreakdownHtml}
+        </div>
+        ${gameState.evalScore === null ? `<p style="color:var(--pac-yellow); font-size:0.88rem; text-align:center;">*Catatan: Kerjakan <strong>Evaluasi Akhir (10 Soal)</strong> untuk mengunci Nilai Akhir resmi.</p>` : ''}
+    `;
+}
+
+/* ============================================================================
+   13. LEMBAR REFLEKSI PEMBELAJARAN (6 PERNYATAAN + KESAN)
+   ============================================================================ */
+const REFLEKSI_ITEMS = [
+    "1. Saya memahami pengertian, bentuk umum, ordo, dan elemen-elemen penyusun matriks.",
+    "2. Saya mampu membedakan berbagai jenis matriks (identitas, diagonal, segitiga, dan transpos).",
+    "3. Saya mampu melakukan operasi penjumlahan dan pengurangan matriks dengan teliti.",
+    "4. Saya memahami syarat dan cara melakukan perkalian dua matriks.",
+    "5. Saya mampu menghitung determinan matriks berordo 2×2 dan 3×3 (Aturan Sarrus).",
+    "6. Saya mampu menentukan invers matriks berordo 2×2 dan 3×3."
+];
+
+function initRefleksiUI() {
+    const choices = ["Sangat paham", "Paham", "Cukup paham", "Belum paham"];
+    const container = document.getElementById('refleksiStatements');
+    container.innerHTML = REFLEKSI_ITEMS.map((stmt, idx) => `
+        <div class="refleksi-item">
+            <div style="font-weight:600; color:#f8fafc;">${stmt}</div>
+            <div class="refleksi-options">
+                ${choices.map(ch => `
+                    <label class="refleksi-opt">
+                        <input type="radio" name="ref_${idx}" value="${ch}" required>
+                        <span>${ch}</span>
+                    </label>
+                `).join('')}
+            </div>
+        </div>
+    `).join('');
+}
+
+function saveRefleksi(e) {
+    e.preventDefault();
+    SFX.levelWin();
+
+    const answers = REFLEKSI_ITEMS.map((stmt, idx) => {
+        const checked = document.querySelector(`input[name="ref_${idx}"]:checked`);
+        return { statement: stmt, level: checked ? checked.value : "-" };
+    });
+    const notes = document.getElementById('refleksiNotes').value.trim();
+
+    gameState.refleksiData = { answers, notes, date: new Date().toLocaleString('id-ID') };
+    saveProgress();
+
+    const box = document.getElementById('refleksiSummaryBox');
+    box.style.display = 'block';
+    box.innerHTML = `
+        <span class="materi-label">✅ REFLEKSI TERSIMPAN (${gameState.refleksiData.date})</span>
+        <ul style="margin-left:18px; margin-bottom:10px;">
+            ${answers.map(a => `<li>${a.statement} → <strong style="color:var(--pac-yellow);">${a.level}</strong></li>`).join('')}
+        </ul>
+        <p><strong>Catatan &amp; Kesanmu:</strong> "${notes}"</p>
+    `;
+    showToast("REFLEKSI BERHASIL DISIMPAN!");
+    box.scrollIntoView({ behavior: 'smooth' });
+}
+
+/* ============================================================================
+   14. INISIALISASI SAAT HALAMAN DIMUAT
+   ============================================================================ */
+window.onload = function () {
+    initMateriUI();
+    initEvaluasiUI();
+    initRefleksiUI();
+    updateMenuStats();
+};
+</script>
+</body>
+</html>
